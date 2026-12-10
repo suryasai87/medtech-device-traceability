@@ -1,0 +1,140 @@
+# =====================================================================================================================
+# medtech-device-traceability — Declarative Automation Bundle (any workspace)
+#
+#   pipeline ${app_name}-medallion   Lakeflow SDP: Auto Loader bronze (SAP · Salesforce · MES · IoT · QMS) → silver
+#                                    (expectations, quarantine, SCD2, tokenization) → gold (traceability, KPIs, signals)
+#   job ${app_name}-setup            governance bootstrap → generate sources → pipeline (full refresh) → ML ∥ streaming
+#                                    alerts ∥ governance apply ∥ audit snapshot → Lakebase schema → load → verify → grant app
+#   job ${app_name}-stream-cycle     simulate +6 h telemetry → pipeline → Structured Streaming alerts → Lakebase
+#   job ${app_name}-ml-retrain       train → score → Lakebase
+#   job ${app_name}-gdpr-erasure     apply one erasure request → pipeline → Lakebase
+#   app ${app_name}                  FastAPI + React monolith on Lakebase (target new_workspace)
+#
+#   scripts/deploy.sh -t <target> [-p <profile>] [--code-only] [--skip-frontend]
+# =====================================================================================================================
+bundle:
+  name: medtech_device_traceability
+
+include:
+  - resources/*.yml
+
+sync:
+  exclude:
+    - frontend/**
+    - docs/**
+    # not "tests/**": the CLI matches it at any depth and would drop src/sql/tests (verify's SQL checks)
+    - tests/unit/**
+    - tests/app/**
+    - tests/live/**
+    - "**/__pycache__/**"
+    - "**/.pytest_cache/**"
+
+# Everyone in the workspace can open the jobs / pipeline / experiment read-only; the deployer manages them.
+permissions:
+  - level: CAN_MANAGE
+    user_name: ${workspace.current_user.userName}
+  - level: CAN_VIEW
+    group_name: users
+
+variables:
+  catalog:
+    description: Unity Catalog catalog that holds the <schema_prefix>bronze / silver / gold / gov schemas (must exist)
+  schema_prefix:
+    description: Prefix of the schemas (mdt_ → mdt_bronze, mdt_silver, mdt_gold, mdt_gov)
+    default: mdt_
+  warehouse_id:
+    description: SQL warehouse for the app's warehouse tier and the verify task
+  lakebase_project:
+    description: Lakebase autoscale project id (branch production, endpoint primary, database databricks_postgres)
+    default: medtech-device-traceability
+  lakebase_schema:
+    description: Postgres schema with the serving_* copies, live alerts and the app's governed write tables
+    default: mdt_ops
+  app_name:
+    description: Databricks App name (lowercase letters, digits, hyphens; ≤ 30 chars) — also prefixes jobs and pipeline
+    default: medtech-device-traceability
+  app_compute_size:
+    description: Databricks Apps compute size (MEDIUM 2 vCPU / 6 GB, LARGE 4 / 12)
+    default: MEDIUM
+  platform_admins:
+    description: Extra bootstrap admins, comma-separated emails ("none" = only the deployer)
+    default: "none"
+  secret_scope:
+    description: Secret scope with pii-token-key + action-signing-key (scripts/deploy.sh creates it when missing)
+    default: medtech-device-traceability
+
+targets:
+  # Any workspace: host from the CLI profile; creates its own Lakebase autoscale project. catalog (must exist) and
+  # warehouse_id are required:
+  #   scripts/deploy.sh -p <profile> --var catalog=<catalog> --var warehouse_id=<warehouse id> [--app-profile <oauth>]
+  # (or export BUNDLE_VAR_catalog / BUNDLE_VAR_warehouse_id).
+  new_workspace:
+    default: true
+    resources:
+      apps:
+        mdt_app: &mdt_app
+          name: ${var.app_name}
+          description: >-
+            MedTech Device Traceability & Quality Intelligence (synthetic data) — SAP, Salesforce, MES, IoT and QMS on
+            one governed lakehouse: real-time device trace, proactive quality signals, failure prediction, recall impact.
+          source_code_path: ./app
+          compute_size: ${var.app_compute_size}
+          # on-behalf-of-user SQL for the Governance "live policy check" (current scope names; iam.* are defaults)
+          user_api_scopes: ["sql"]
+          config:
+            command: ["python", "app.py"]
+            env:
+              - {name: MDT_CATALOG, value: "${var.catalog}"}
+              - {name: MDT_SCHEMA_PREFIX, value: "${var.schema_prefix}"}
+              - {name: MDT_WAREHOUSE_ID, value_from: sql-warehouse}
+              - {name: MDT_PIPELINE_ID, value: "${resources.pipelines.medallion.id}"}
+              - {name: MDT_SETUP_JOB_ID, value: "${resources.jobs.setup.id}"}
+              - {name: MDT_STREAM_JOB_ID, value: "${resources.jobs.stream_cycle.id}"}
+              - {name: MDT_RETRAIN_JOB_ID, value: "${resources.jobs.ml_retrain.id}"}
+              - {name: MDT_GDPR_JOB_ID, value: "${resources.jobs.gdpr_erasure.id}"}
+              - {name: MDT_EXPERIMENT_ID, value: "${resources.experiments.failure_model.id}"}
+              - {name: MDT_LAKEBASE_PROJECT, value: "${var.lakebase_project}"}
+              - {name: MDT_LAKEBASE_ENDPOINT, value: "projects/${var.lakebase_project}/branches/production/endpoints/primary"}
+              - {name: MDT_LAKEBASE_DATABASE, value: databricks_postgres}
+              - {name: MDT_LAKEBASE_SCHEMA, value: "${var.lakebase_schema}"}
+              - {name: MDT_PLATFORM_ADMINS, value: "${workspace.current_user.userName},${var.platform_admins}"}
+              - {name: MDT_APP_NAME, value: "${var.app_name}"}
+              - {name: MDT_ACTION_SIGNING_KEY, value_from: action-signing-key}
+          resources:
+            - name: sql-warehouse
+              sql_warehouse: {id: "${var.warehouse_id}", permission: CAN_USE}
+            - name: stream-cycle-job
+              job: {id: "${resources.jobs.stream_cycle.id}", permission: CAN_MANAGE_RUN}
+            - name: gdpr-erasure-job
+              job: {id: "${resources.jobs.gdpr_erasure.id}", permission: CAN_MANAGE_RUN}
+            - name: setup-job
+              job: {id: "${resources.jobs.setup.id}", permission: CAN_VIEW}
+            - name: ml-retrain-job
+              job: {id: "${resources.jobs.ml_retrain.id}", permission: CAN_VIEW}
+            - name: action-signing-key
+              secret: {scope: "${var.secret_scope}", key: action-signing-key, permission: READ}
+      jobs: &app_job_permissions
+        # bundle-managed job ACLs must list the app SP too, or the next deploy removes the app resource grant
+        stream_cycle:
+          permissions:
+            - {level: CAN_MANAGE_RUN, service_principal_name: "${resources.apps.mdt_app.service_principal_client_id}"}
+        gdpr_erasure:
+          permissions:
+            - {level: CAN_MANAGE_RUN, service_principal_name: "${resources.apps.mdt_app.service_principal_client_id}"}
+        setup:
+          permissions:
+            - {level: CAN_VIEW, service_principal_name: "${resources.apps.mdt_app.service_principal_client_id}"}
+        ml_retrain:
+          permissions:
+            - {level: CAN_VIEW, service_principal_name: "${resources.apps.mdt_app.service_principal_client_id}"}
+      postgres_projects:
+        mdt_lakebase:
+          project_id: ${var.lakebase_project}
+          display_name: MedTech Device Traceability
+          pg_version: 17
+          default_endpoint_settings:
+            autoscaling_limit_min_cu: 0.5
+            autoscaling_limit_max_cu: 4
+            suspend_timeout_duration: 3600s
+          lifecycle:
+            prevent_destroy: true   # holds investigations, e-signatures, GDPR requests, admin grants and the audit trail

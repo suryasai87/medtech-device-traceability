@@ -1,0 +1,724 @@
+{
+ "version": 1,
+ "disclaimer": "Synthetic demonstration. These are the controls the solution implements and where to see them; the app is not a validated system and makes no claim of compliance with any regulation.",
+ "levels": [
+  {
+   "id": "FULL",
+   "label": "Read + write",
+   "description": "SELECT and MODIFY (build / operate)"
+  },
+  {
+   "id": "READ",
+   "label": "Read",
+   "description": "SELECT on every row and column"
+  },
+  {
+   "id": "FILTERED",
+   "label": "Read, row-filtered",
+   "description": "SELECT; a Unity Catalog row filter limits the rows (region_access / pii_readers mappings)"
+  },
+  {
+   "id": "MASKED",
+   "label": "Read, masked",
+   "description": "SELECT; Unity Catalog column masks hide personal data unless the principal is a pii_reader"
+  },
+  {
+   "id": "USE",
+   "label": "Execute",
+   "description": "EXECUTE on a function or registered model"
+  },
+  {
+   "id": "NONE",
+   "label": "No access",
+   "description": "No grant"
+  }
+ ],
+ "areas": [
+  {
+   "id": "gold_products",
+   "label": "Gold data products (traceability, lots, quality KPIs, signals, recall scope, market exposure)",
+   "securables": [
+    "mdt_gold.*"
+   ],
+   "note": "Field service is granted the five device-level gold tables below only."
+  },
+  {
+   "id": "device_level",
+   "label": "Device trace, daily health, health alerts, failure risk, recall-affected devices",
+   "securables": [
+    "mdt_gold.gold_device_trace",
+    "mdt_gold.gold_device_health_daily",
+    "mdt_gold.device_health_alerts",
+    "mdt_gold.device_failure_risk",
+    "mdt_gold.gold_recall_affected_devices"
+   ],
+   "note": "Patients appear only as patient_token (keyed SHA-256 of the MRN); no direct identifiers in gold."
+  },
+  {
+   "id": "complaints",
+   "label": "Complaints (gold_complaints)",
+   "securables": [
+    "mdt_gold.gold_complaints"
+   ],
+   "note": "Row filter mdt_gov.fn_region_filter(region): each principal sees the regions mapped to it in region_access (global quality → ALL)."
+  },
+  {
+   "id": "silver",
+   "label": "Silver conformed entities",
+   "securables": [
+    "mdt_silver.*"
+   ],
+   "note": "Data scientists read silver_device_telemetry only; privacy officers read silver_contact and the PII vault only."
+  },
+  {
+   "id": "telemetry",
+   "label": "Device telemetry (silver_device_telemetry)",
+   "securables": [
+    "mdt_silver.silver_device_telemetry"
+   ]
+  },
+  {
+   "id": "contacts",
+   "label": "Business contacts (silver_contact: names, email, phone)",
+   "securables": [
+    "mdt_silver.silver_contact"
+   ],
+   "note": "Column masks fn_mask_email / fn_mask_phone / fn_mask_name reveal values only to pii_readers (privacy officers)."
+  },
+  {
+   "id": "pii_vault",
+   "label": "PII vault (silver_pii_vault: contact and patient attributes)",
+   "securables": [
+    "mdt_silver.silver_pii_vault"
+   ],
+   "note": "Row filter fn_pii_vault_filter(pii_class): only pii_readers for that class see rows; others with schema SELECT see none."
+  },
+  {
+   "id": "bronze",
+   "label": "Bronze landing tables and volumes (raw source records)",
+   "securables": [
+    "mdt_bronze.*",
+    "mdt_bronze.landing",
+    "mdt_bronze.checkpoints"
+   ],
+   "note": "Raw records can hold source PII; only the engineers who operate the pipeline read them."
+  },
+  {
+   "id": "governance",
+   "label": "Governance inventories, grants plan, UC audit events, GDPR erasure log",
+   "securables": [
+    "mdt_gov.*"
+   ],
+   "note": "Regulatory affairs: audit_events + policy_inventory; global quality: classification + policy inventories; privacy officers: the whole schema."
+  },
+  {
+   "id": "recall_tvf",
+   "label": "Recall impact function (mdt_gold.fn_recall_impact)",
+   "securables": [
+    "mdt_gold.fn_recall_impact"
+   ]
+  },
+  {
+   "id": "model",
+   "label": "Failure model (UC registered model, alias champion)",
+   "securables": [
+    "mdt_gold.device_failure_model"
+   ]
+  }
+ ],
+ "personas": [
+  {
+   "id": "quality_engineers",
+   "name": "Quality engineers",
+   "description": "Plant and post-market quality: SPC, NCRs, complaint signals, genealogy, device trace.",
+   "group": "mdt_quality_engineers",
+   "access": {
+    "gold_products": "READ",
+    "device_level": "READ",
+    "complaints": {
+     "level": "FILTERED",
+     "note": "Regions mapped to the group in region_access (global quality → ALL)"
+    },
+    "silver": "READ",
+    "telemetry": "READ",
+    "contacts": {
+     "level": "MASKED",
+     "note": "Names, email and phone masked (not a pii_reader)"
+    },
+    "pii_vault": {
+     "level": "FILTERED",
+     "note": "Row filter returns no rows unless a pii_reader for the class"
+    },
+    "bronze": "NONE",
+    "governance": "NONE",
+    "recall_tvf": "USE",
+    "model": "NONE"
+   },
+   "uses": [
+    "/command-center",
+    "/signals",
+    "/genealogy",
+    "/trace",
+    "/recall"
+   ]
+  },
+  {
+   "id": "regulatory_affairs",
+   "name": "Regulatory affairs",
+   "description": "Recall scope and scope gap, MDR / vigilance timeliness, field actions, audit evidence.",
+   "group": "mdt_regulatory_affairs",
+   "access": {
+    "gold_products": "READ",
+    "device_level": "READ",
+    "complaints": {
+     "level": "FILTERED",
+     "note": "Regions mapped to the group in region_access (global quality → ALL)"
+    },
+    "silver": "NONE",
+    "telemetry": "NONE",
+    "contacts": "NONE",
+    "pii_vault": "NONE",
+    "bronze": "NONE",
+    "governance": {
+     "level": "READ",
+     "note": "audit_events + policy_inventory"
+    },
+    "recall_tvf": "USE",
+    "model": "NONE"
+   },
+   "uses": [
+    "/recall",
+    "/command-center",
+    "/governance"
+   ]
+  },
+  {
+   "id": "field_service",
+   "name": "Field service",
+   "description": "The devices they service: trace, health, live alerts, failure risk, recall worklists — no silver, no PII.",
+   "group": "mdt_field_service",
+   "access": {
+    "gold_products": {
+     "level": "NONE",
+     "note": "Only the five device-level gold tables"
+    },
+    "device_level": "READ",
+    "complaints": "NONE",
+    "silver": "NONE",
+    "telemetry": "NONE",
+    "contacts": "NONE",
+    "pii_vault": "NONE",
+    "bronze": "NONE",
+    "governance": "NONE",
+    "recall_tvf": "NONE",
+    "model": "NONE"
+   },
+   "uses": [
+    "/trace",
+    "/telemetry",
+    "/predictive"
+   ]
+  },
+  {
+   "id": "data_scientists",
+   "name": "Data scientists",
+   "description": "Features, telemetry and model metrics; can use (not replace) the registered failure model.",
+   "group": "mdt_data_scientists",
+   "access": {
+    "gold_products": "READ",
+    "device_level": "READ",
+    "complaints": {
+     "level": "FILTERED",
+     "note": "Regions mapped to the group in region_access (global quality → ALL)"
+    },
+    "silver": {
+     "level": "NONE",
+     "note": "silver_device_telemetry only"
+    },
+    "telemetry": "READ",
+    "contacts": "NONE",
+    "pii_vault": "NONE",
+    "bronze": "NONE",
+    "governance": "NONE",
+    "recall_tvf": "NONE",
+    "model": "USE"
+   },
+   "uses": [
+    "/predictive",
+    "/telemetry",
+    "/data-model"
+   ]
+  },
+  {
+   "id": "data_engineers",
+   "name": "Data engineers",
+   "description": "Build and operate the medallion: landing and checkpoint volumes, bronze / silver / gold.",
+   "group": "mdt_data_engineers",
+   "access": {
+    "gold_products": "FULL",
+    "device_level": "FULL",
+    "complaints": {
+     "level": "FILTERED",
+     "note": "Regions mapped to the group in region_access (global quality → ALL)"
+    },
+    "silver": "FULL",
+    "telemetry": "FULL",
+    "contacts": {
+     "level": "MASKED",
+     "note": "Names, email and phone masked (not a pii_reader)"
+    },
+    "pii_vault": {
+     "level": "FILTERED",
+     "note": "Row filter returns no rows unless a pii_reader for the class"
+    },
+    "bronze": "FULL",
+    "governance": "NONE",
+    "recall_tvf": "NONE",
+    "model": "NONE"
+   },
+   "uses": [
+    "/pipeline",
+    "/data-model",
+    "/how-it-works"
+   ]
+  },
+  {
+   "id": "privacy_officers",
+   "name": "Privacy officers",
+   "description": "The PII vault, GDPR erasure requests and evidence, classification and policies.",
+   "group": "mdt_privacy_officers",
+   "access": {
+    "gold_products": "NONE",
+    "device_level": "NONE",
+    "complaints": "NONE",
+    "silver": {
+     "level": "NONE",
+     "note": "silver_contact + PII vault only"
+    },
+    "telemetry": "NONE",
+    "contacts": {
+     "level": "READ",
+     "note": "Unmasked as a pii_reader"
+    },
+    "pii_vault": "READ",
+    "bronze": "NONE",
+    "governance": "READ",
+    "recall_tvf": "NONE",
+    "model": "NONE"
+   },
+   "uses": [
+    "/governance"
+   ]
+  },
+  {
+   "id": "global_quality",
+   "name": "Global quality",
+   "description": "Cross-region view of quality and post-market data (region_access maps the group to ALL regions).",
+   "group": "mdt_global_quality",
+   "access": {
+    "gold_products": "READ",
+    "device_level": "READ",
+    "complaints": {
+     "level": "FILTERED",
+     "note": "Regions mapped to the group in region_access (global quality → ALL)"
+    },
+    "silver": "NONE",
+    "telemetry": "NONE",
+    "contacts": "NONE",
+    "pii_vault": "NONE",
+    "bronze": "NONE",
+    "governance": {
+     "level": "READ",
+     "note": "classification + policy inventories"
+    },
+    "recall_tvf": "USE",
+    "model": "NONE"
+   },
+   "uses": [
+    "/command-center",
+    "/signals",
+    "/recall",
+    "/governance"
+   ]
+  }
+ ],
+ "grants_note": "The grants come from src/sql/governance/apply_grants.sql; governance_apply applies a grant only when the group exists in the workspace and records each as APPLIED / SKIPPED_NO_GROUP / FAILED (see grant_plan). Nothing is granted to all users. The app itself reads as its own service principal and writes only its Lakebase tables.",
+ "controls": [
+  {
+   "id": "hipaa-min-necessary",
+   "framework": "HIPAA",
+   "reference": "45 CFR 164.502(b), 164.514(d)",
+   "title": "Minimum necessary — patients as tokens",
+   "description": "Use and disclose only the minimum necessary protected health information.",
+   "implementation": "Implant records are tokenized in silver (patient_token = keyed SHA-256 of the MRN with a secret key); MRN, initials, birth year and surgeon never reach silver or gold. Recall impact counts patients by token.",
+   "evidence": "Device Trace (/trace) › timeline (implant → patient token); Recall Impact (/recall) › patients (tokens only); Data Model (/data-model) › silver_implant columns",
+   "where": [
+    {
+     "page": "Device Trace",
+     "route": "/trace",
+     "section": "timeline (implant → patient token)"
+    },
+    {
+     "page": "Recall Impact",
+     "route": "/recall",
+     "section": "patients (tokens only)"
+    },
+    {
+     "page": "Data Model",
+     "route": "/data-model",
+     "section": "silver_implant columns"
+    }
+   ],
+   "status": "demonstrated"
+  },
+  {
+   "id": "hipaa-access",
+   "framework": "HIPAA",
+   "reference": "45 CFR 164.312(a)(1)",
+   "title": "Access control",
+   "description": "Technical access controls that allow access only to persons or programs granted access rights.",
+   "implementation": "Unity Catalog grants per persona group; the PII vault row filter admits only pii_readers; column masks on contact data.",
+   "evidence": "Governance (/governance) › personas × data access, live policy check",
+   "where": [
+    {
+     "page": "Governance",
+     "route": "/governance",
+     "section": "personas × data access, live policy check"
+    }
+   ],
+   "status": "demonstrated"
+  },
+  {
+   "id": "hipaa-audit",
+   "framework": "HIPAA",
+   "reference": "45 CFR 164.312(b)",
+   "title": "Audit controls",
+   "description": "Mechanisms that record and examine activity in systems that contain ePHI.",
+   "implementation": "Unity Catalog audit events for this solution's schemas (system.access.audit, last 14 days) plus the app's own audit_log of every governed write.",
+   "evidence": "Governance (/governance) › audit trail (UC + app); Admin (/admin) › audit",
+   "where": [
+    {
+     "page": "Governance",
+     "route": "/governance",
+     "section": "audit trail (UC + app)"
+    },
+    {
+     "page": "Admin",
+     "route": "/admin",
+     "section": "audit"
+    }
+   ],
+   "status": "demonstrated"
+  },
+  {
+   "id": "gdpr-minimisation",
+   "framework": "GDPR",
+   "reference": "Art. 5(1)(c), Art. 25",
+   "title": "Data minimisation and protection by design",
+   "description": "Data minimisation; data protection by design and by default.",
+   "implementation": "Contact personal data is held once (silver_contact / PII vault) behind column masks and a row filter; gold data products carry no direct identifiers; markets in the EEA, UK and Switzerland are flagged gdpr_scope.",
+   "evidence": "Governance (/governance) › live policy check (masked contact sample); Governance (/governance) › classification + policies",
+   "where": [
+    {
+     "page": "Governance",
+     "route": "/governance",
+     "section": "live policy check (masked contact sample)"
+    },
+    {
+     "page": "Governance",
+     "route": "/governance",
+     "section": "classification + policies"
+    }
+   ],
+   "status": "demonstrated"
+  },
+  {
+   "id": "gdpr-erasure",
+   "framework": "GDPR",
+   "reference": "Art. 17",
+   "title": "Right to erasure (Art. 17)",
+   "description": "Erase personal data without undue delay when the right to erasure applies.",
+   "implementation": "An admin records the request (one open request per subject); applying it runs the gdpr-erasure job, which deletes the subject from the Salesforce contact bronze rows, silver contacts and the PII vault and logs the Delta versions as evidence in mdt_gov.gdpr_erasure_log. Delta time travel keeps prior versions until the retention period ends (VACUUM) — part of the documented erasure procedure, not automated here.",
+   "evidence": "Governance (/governance) › GDPR erasure requests",
+   "where": [
+    {
+     "page": "Governance",
+     "route": "/governance",
+     "section": "GDPR erasure requests"
+    }
+   ],
+   "status": "partial",
+   "limitation": "Physical removal from earlier Delta versions depends on table retention and VACUUM."
+  },
+  {
+   "id": "gdpr-records",
+   "framework": "GDPR",
+   "reference": "Art. 30, Art. 32",
+   "title": "Records and security of processing",
+   "description": "Records of processing; security of processing appropriate to the risk.",
+   "implementation": "Classification tags on every personal-data column (classification_inventory), the inventory of row filters / column masks (policy_inventory) and the applied grants (grant_plan).",
+   "evidence": "Governance (/governance) › classification, policies, grants plan",
+   "where": [
+    {
+     "page": "Governance",
+     "route": "/governance",
+     "section": "classification, policies, grants plan"
+    }
+   ],
+   "status": "partial",
+   "limitation": "Shows the technical inventory; the Art. 30 register itself is an organisational record."
+  },
+  {
+   "id": "part11-audit-trail",
+   "framework": "21 CFR Part 11",
+   "reference": "§11.10(e)",
+   "title": "Audit trail (§11.10(e))",
+   "description": "Secure, computer-generated, time-stamped audit trails of operator entries and actions that create, modify or delete electronic records.",
+   "implementation": "Every governed write (triage, investigation create / rescope, e-signature, GDPR request, admin grant / revoke, telemetry tick, demo reset) writes an audit_log row in the same transaction; the app role may only INSERT into audit_log.",
+   "evidence": "Governance (/governance) › audit trail; Admin (/admin) › audit",
+   "where": [
+    {
+     "page": "Governance",
+     "route": "/governance",
+     "section": "audit trail"
+    },
+    {
+     "page": "Admin",
+     "route": "/admin",
+     "section": "audit"
+    }
+   ],
+   "status": "demonstrated",
+   "limitation": "The presenter 'reset demo' clears demo records (itself audited) — a validated system would never delete signed records."
+  },
+  {
+   "id": "part11-access",
+   "framework": "21 CFR Part 11",
+   "reference": "§11.10(d), §11.10(g)",
+   "title": "System access and authority checks",
+   "description": "Limit system access to authorized individuals; authority checks.",
+   "implementation": "Databricks single sign-on through the Apps proxy (identity from X-Forwarded-Email); admin-only actions (GDPR, telemetry tick, demo reset, two-person waiver); in-app admin delegation with reason, bootstrap admins not revocable, last-admin guard.",
+   "evidence": "Admin (/admin) › app admins",
+   "where": [
+    {
+     "page": "Admin",
+     "route": "/admin",
+     "section": "app admins"
+    }
+   ],
+   "status": "demonstrated"
+  },
+  {
+   "id": "part11-manifestation",
+   "framework": "21 CFR Part 11",
+   "reference": "§11.50, §11.70",
+   "title": "Signature manifestation and record linking",
+   "description": "Signed records show the signer's name, date/time and meaning; signatures are linked to their records so they cannot be excised or copied.",
+   "implementation": "recall_signature stores signer, UTC timestamp, meaning (REVIEWED / APPROVED / REJECTED), reason and the sha256 scope_hash of the exact device list signed; each manifest is sealed with HMAC-SHA256 (server key from a secret) recorded in the audit trail and re-verified on display; a stale scope is refused.",
+   "evidence": "Recall Impact (/recall) › investigation → e-signature",
+   "where": [
+    {
+     "page": "Recall Impact",
+     "route": "/recall",
+     "section": "investigation → e-signature"
+    }
+   ],
+   "status": "demonstrated"
+  },
+  {
+   "id": "part11-components",
+   "framework": "21 CFR Part 11",
+   "reference": "§11.200(a)(1), §11.10(f)",
+   "title": "Signature components and sequencing",
+   "description": "Non-biometric signatures use at least two distinct identification components; enforce permitted sequencing of steps.",
+   "implementation": "The signer re-types their own email inside an authenticated SSO session; approval requires a second person (two-person rule) unless an admin records a WAIVED_DEMO waiver; status moves DRAFT → IN_REVIEW → APPROVED / REJECTED only through signatures.",
+   "evidence": "Recall Impact (/recall) › e-signature",
+   "where": [
+    {
+     "page": "Recall Impact",
+     "route": "/recall",
+     "section": "e-signature"
+    }
+   ],
+   "status": "partial",
+   "limitation": "A production system would re-authenticate the signer (e.g. user ID + password / MFA) at signing; this demo relies on the SSO session plus the typed email."
+  },
+  {
+   "id": "mdr-803",
+   "framework": "21 CFR 803 (Medical Device Reporting)",
+   "reference": "§803.50, §803.53",
+   "title": "Medical Device Reporting timeliness",
+   "description": "Report deaths, serious injuries and reportable malfunctions within 30 calendar days of awareness (5 work days when remedial action is needed).",
+   "implementation": "Complaints carry reportable flag, report type (MDR / MIR), due and submitted dates, on-time flag and days to report; monthly on-time percentage per product.",
+   "evidence": "Quality Command Center (/command-center) › reportable complaints, on-time %; Device Trace (/trace) › complaints",
+   "where": [
+    {
+     "page": "Quality Command Center",
+     "route": "/command-center",
+     "section": "reportable complaints, on-time %"
+    },
+    {
+     "page": "Device Trace",
+     "route": "/trace",
+     "section": "complaints"
+    }
+   ],
+   "status": "partial",
+   "limitation": "Monitors timeliness from QMS data; reports are filed in the QMS / eMDR, never by this app."
+  },
+  {
+   "id": "corrections-806",
+   "framework": "21 CFR 806 (Corrections and Removals)",
+   "reference": "§806.10, §806.20",
+   "title": "Corrections and removals scope",
+   "description": "Report corrections and removals initiated to reduce a risk to health within 10 working days; keep records of all corrections and removals.",
+   "implementation": "Recall scope from the QMS is compared with the genealogy blast radius (scope gap MISSED_BY_QMS / OVER_SCOPED); affected units by status, country and customer; investigations freeze the device list with a hash and produce a customer notification list (contacts masked).",
+   "evidence": "Recall Impact (/recall) › scope gap, simulator, investigations, notification CSV",
+   "where": [
+    {
+     "page": "Recall Impact",
+     "route": "/recall",
+     "section": "scope gap, simulator, investigations, notification CSV"
+    }
+   ],
+   "status": "partial",
+   "limitation": "Decision support only; the recall record and FDA report remain in the QMS."
+  },
+  {
+   "id": "eu-mdr-udi",
+   "framework": "EU MDR 2017/745",
+   "reference": "Art. 27, Annex VI Part C",
+   "title": "UDI (EU MDR Art. 27)",
+   "description": "Unique Device Identification: UDI-DI + UDI-PI on devices; economic operators keep the UDI of class III implantable devices they supply.",
+   "implementation": "Serials carry a validated GS1 UDI (GTIN-14 check digit, (11)(17)(10)(21) parsed); the Device Trace looks a device up by its full UDI string; implants link to the hospital account that received them.",
+   "evidence": "Device Trace (/trace) › search by GS1 UDI; Pipeline & Data Quality (/pipeline) › UDI check-digit quarantine",
+   "where": [
+    {
+     "page": "Device Trace",
+     "route": "/trace",
+     "section": "search by GS1 UDI"
+    },
+    {
+     "page": "Pipeline & Data Quality",
+     "route": "/pipeline",
+     "section": "UDI check-digit quarantine"
+    }
+   ],
+   "status": "partial",
+   "limitation": "No EUDAMED integration; UDI-DI registration is out of scope."
+  },
+  {
+   "id": "eu-mdr-vigilance",
+   "framework": "EU MDR 2017/745",
+   "reference": "Art. 87, Art. 88, Art. 89",
+   "title": "Vigilance and trend reporting",
+   "description": "Report serious incidents and field safety corrective actions; report statistically significant increases in incidents (trend reporting).",
+   "implementation": "Weekly complaint signal detection per product × failure mode (z-score, CUSUM, first signal week) with lot vs firmware concentration (e.g. a firmware-related FSCA scoped by firmware, not lots).",
+   "evidence": "Quality Signals (/signals) › complaint signals; Recall Impact (/recall) › field safety notice scope",
+   "where": [
+    {
+     "page": "Quality Signals",
+     "route": "/signals",
+     "section": "complaint signals"
+    },
+    {
+     "page": "Recall Impact",
+     "route": "/recall",
+     "section": "field safety notice scope"
+    }
+   ],
+   "status": "partial",
+   "limitation": "Signals are candidates for the vigilance process; MIR / FSN submissions happen in the QMS."
+  },
+  {
+   "id": "iso13485-traceability",
+   "framework": "ISO 13485:2016 (incorporated by 21 CFR 820 QMSR)",
+   "reference": "7.5.8, 7.5.9.1, 7.5.9.2",
+   "title": "Identification and traceability",
+   "description": "Identification and traceability; for implantable devices, records of components, materials and distribution.",
+   "implementation": "Multi-level lot genealogy (closure over consumption edges), device trace from serial to components, lots, plant, delivery, customer and implant.",
+   "evidence": "Lot Genealogy (/genealogy) › upstream ← lot → downstream; Device Trace (/trace) › digital-thread timeline",
+   "where": [
+    {
+     "page": "Lot Genealogy",
+     "route": "/genealogy",
+     "section": "upstream ← lot → downstream"
+    },
+    {
+     "page": "Device Trace",
+     "route": "/trace",
+     "section": "digital-thread timeline"
+    }
+   ],
+   "status": "demonstrated"
+  },
+  {
+   "id": "iso13485-complaints-capa",
+   "framework": "ISO 13485:2016",
+   "reference": "8.2.2, 8.3, 8.4, 8.5.2",
+   "title": "Complaints, nonconformance, CAPA",
+   "description": "Complaint handling, control of nonconforming product, analysis of data, corrective action.",
+   "implementation": "Complaints linked to serial or lot, NCR Pareto, supplier quality (CoA results, downstream complaints), CAPA links on lots and complaints.",
+   "evidence": "Quality Signals (/signals) › NCR Pareto, supplier quality; Quality Command Center (/command-center) › CAPAs, complaints",
+   "where": [
+    {
+     "page": "Quality Signals",
+     "route": "/signals",
+     "section": "NCR Pareto, supplier quality"
+    },
+    {
+     "page": "Quality Command Center",
+     "route": "/command-center",
+     "section": "CAPAs, complaints"
+    }
+   ],
+   "status": "partial",
+   "limitation": "CAPAs are read from the QMS; the app does not manage them."
+  },
+  {
+   "id": "iso13485-process",
+   "framework": "ISO 13485:2016",
+   "reference": "7.5.6, 8.2.5",
+   "title": "Process monitoring (SPC)",
+   "description": "Monitoring and measurement of processes.",
+   "implementation": "SPC on MES process data: limits from the first 90 days of each series, Western Electric rules, first violation date and its lead over complaint signals.",
+   "evidence": "Quality Signals (/signals) › SPC control chart",
+   "where": [
+    {
+     "page": "Quality Signals",
+     "route": "/signals",
+     "section": "SPC control chart"
+    }
+   ],
+   "status": "demonstrated"
+  },
+  {
+   "id": "iso14971-postproduction",
+   "framework": "ISO 14971:2019",
+   "reference": "Clause 10",
+   "title": "Post-production information",
+   "description": "Collect and review production and post-production information and act on it in the risk management process.",
+   "implementation": "Complaint signals, live telemetry alerts with triage, and predicted failure risk feed recall investigations with a hazard class.",
+   "evidence": "Live Telemetry (/telemetry) › alert triage; Predictive Failure (/predictive) › at-risk devices; Recall Impact (/recall) › investigation hazard class",
+   "where": [
+    {
+     "page": "Live Telemetry",
+     "route": "/telemetry",
+     "section": "alert triage"
+    },
+    {
+     "page": "Predictive Failure",
+     "route": "/predictive",
+     "section": "at-risk devices"
+    },
+    {
+     "page": "Recall Impact",
+     "route": "/recall",
+     "section": "investigation hazard class"
+    }
+   ],
+   "status": "partial",
+   "limitation": "Inputs to the risk management file; the file itself is maintained in the QMS."
+  }
+ ]
+}

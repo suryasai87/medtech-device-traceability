@@ -1,0 +1,1 @@
+import{l as e,o as t}from"./reduced-motion-D8WD567V.js";import{j as n,t as r}from"./CartesianChart-Dpd3Y8Ia.js";var i=e(t()),a=[`axis`],o=(0,i.forwardRef)((e,t)=>i.createElement(r,{chartName:`LineChart`,defaultTooltipEventType:`axis`,validateTooltipEventTypes:a,tooltipPayloadSearcher:n,categoricalChartProps:e,ref:t}));export{o as t};

@@ -1,0 +1,16 @@
+# Offline test environment (scripts/test_all.sh). Install through the FE PyPI proxy:
+#   UV_INDEX_URL=https://pypi.org/simple/ uv pip install -r requirements-dev.txt
+pyspark==4.0.1
+pytest==8.4.2
+numpy==2.3.5
+pandas==2.3.3
+pyarrow==18.1.0
+httpx==0.28.1
+fastapi==0.165.1
+uvicorn[standard]==0.55.0
+databricks-sdk==0.173.0
+psycopg[binary]==3.3.9
+psycopg-pool==3.3.3
+requests==2.34.2
+pyyaml==6.0.3
+scikit-learn==1.7.2

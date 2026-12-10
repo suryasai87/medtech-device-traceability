@@ -1,0 +1,3035 @@
+{
+ "title": "Device traceability data model \u2014 systems of record to columns",
+ "catalog": "main",
+ "schemas": [
+  {
+   "name": "mdt_bronze",
+   "layer": "bronze",
+   "full_name": "main.mdt_bronze"
+  },
+  {
+   "name": "mdt_silver",
+   "layer": "silver",
+   "full_name": "main.mdt_silver"
+  },
+  {
+   "name": "mdt_gold",
+   "layer": "gold",
+   "full_name": "main.mdt_gold"
+  },
+  {
+   "name": "mdt_gov",
+   "layer": "gov",
+   "full_name": "main.mdt_gov"
+  }
+ ],
+ "lakebase": {
+  "schema": "mdt_ops",
+  "database": "databricks_postgres",
+  "project": "medtech-device-traceability",
+  "tier": "lakebase"
+ },
+ "tables": [
+  {
+   "name": "bronze_sap_mara",
+   "table": "mdt_bronze.bronze_sap_mara",
+   "dataset": "sap_mara",
+   "schema": "mdt_bronze",
+   "full_name": "main.mdt_bronze.bronze_sap_mara",
+   "layer": "bronze",
+   "store": "uc",
+   "comment": "SAP material master (MARA) as landed (synthetic).",
+   "columns": [
+    {
+     "name": "MATNR",
+     "type": "STRING",
+     "comment": "Material"
+    },
+    {
+     "name": "MAKTX",
+     "type": "STRING",
+     "comment": "Description"
+    },
+    {
+     "name": "MTART",
+     "type": "STRING",
+     "comment": "ROH / HALB / FERT"
+    },
+    {
+     "name": "PRDHA",
+     "type": "STRING",
+     "comment": "Family code"
+    },
+    {
+     "name": "EAN11",
+     "type": "STRING",
+     "comment": "GTIN-14"
+    },
+    {
+     "name": "_ingest_file",
+     "type": "STRING",
+     "comment": "Source file"
+    }
+   ],
+   "primary_key": [
+    "MATNR"
+   ],
+   "primary_key_source": "declared",
+   "row_count": 48,
+   "domain": "traceability"
+  },
+  {
+   "name": "bronze_sap_mch1",
+   "table": "mdt_bronze.bronze_sap_mch1",
+   "dataset": "sap_mch1",
+   "schema": "mdt_bronze",
+   "full_name": "main.mdt_bronze.bronze_sap_mch1",
+   "layer": "bronze",
+   "store": "uc",
+   "comment": "SAP batch master (MCH1) as landed (synthetic).",
+   "columns": [
+    {
+     "name": "MATNR",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "CHARG",
+     "type": "STRING",
+     "comment": "Batch / lot"
+    },
+    {
+     "name": "WERKS",
+     "type": "STRING",
+     "comment": "Plant"
+    },
+    {
+     "name": "LIFNR",
+     "type": "STRING",
+     "comment": "Supplier"
+    },
+    {
+     "name": "BATCH_STATUS",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "_ingest_file",
+     "type": "STRING",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "CHARG"
+   ],
+   "primary_key_source": "declared",
+   "row_count": 1460,
+   "domain": "traceability"
+  },
+  {
+   "name": "bronze_sap_kna1",
+   "table": "mdt_bronze.bronze_sap_kna1",
+   "dataset": "sap_kna1",
+   "schema": "mdt_bronze",
+   "full_name": "main.mdt_bronze.bronze_sap_kna1",
+   "layer": "bronze",
+   "store": "uc",
+   "comment": "SAP customer master with change records (KNA1, synthetic).",
+   "columns": [
+    {
+     "name": "KUNNR",
+     "type": "STRING",
+     "comment": "Customer"
+    },
+    {
+     "name": "NAME1",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "LAND1",
+     "type": "STRING",
+     "comment": "Country"
+    },
+    {
+     "name": "CHANGE_TYPE",
+     "type": "STRING",
+     "comment": "I / U / D"
+    },
+    {
+     "name": "CHANGED_AT",
+     "type": "TIMESTAMP",
+     "comment": ""
+    },
+    {
+     "name": "_ingest_file",
+     "type": "STRING",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "KUNNR"
+   ],
+   "primary_key_source": "declared",
+   "row_count": 910,
+   "domain": "post-market"
+  },
+  {
+   "name": "bronze_sap_deliveries",
+   "table": "mdt_bronze.bronze_sap_deliveries",
+   "dataset": "sap_deliveries",
+   "schema": "mdt_bronze",
+   "full_name": "main.mdt_bronze.bronze_sap_deliveries",
+   "layer": "bronze",
+   "store": "uc",
+   "comment": "SAP outbound deliveries (synthetic).",
+   "columns": [
+    {
+     "name": "VBELN",
+     "type": "STRING",
+     "comment": "Delivery"
+    },
+    {
+     "name": "POSNR",
+     "type": "STRING",
+     "comment": "Item"
+    },
+    {
+     "name": "KUNNR",
+     "type": "STRING",
+     "comment": "Customer"
+    },
+    {
+     "name": "CHARG",
+     "type": "STRING",
+     "comment": "Lot"
+    },
+    {
+     "name": "WADAT_IST",
+     "type": "DATE",
+     "comment": "Goods issue"
+    },
+    {
+     "name": "LAND1",
+     "type": "STRING",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "VBELN"
+   ],
+   "primary_key_source": "declared",
+   "row_count": 18200,
+   "domain": "traceability"
+  },
+  {
+   "name": "bronze_sap_serials",
+   "table": "mdt_bronze.bronze_sap_serials",
+   "dataset": "sap_serials",
+   "schema": "mdt_bronze",
+   "full_name": "main.mdt_bronze.bronze_sap_serials",
+   "layer": "bronze",
+   "store": "uc",
+   "comment": "Serial numbers per delivery item (synthetic; 12 planted duplicates).",
+   "columns": [
+    {
+     "name": "VBELN",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "POSNR",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "CHARG",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "SERNR",
+     "type": "STRING",
+     "comment": "Serial"
+    }
+   ],
+   "primary_key": [
+    "SERNR"
+   ],
+   "primary_key_source": "declared",
+   "row_count": 51212,
+   "domain": "traceability"
+  },
+  {
+   "name": "bronze_sf_contact",
+   "table": "mdt_bronze.bronze_sf_contact",
+   "dataset": "sf_contact",
+   "schema": "mdt_bronze",
+   "full_name": "main.mdt_bronze.bronze_sf_contact",
+   "layer": "bronze",
+   "store": "uc",
+   "comment": "Salesforce contacts (PII; synthetic).",
+   "columns": [
+    {
+     "name": "Id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "AccountId",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "Email",
+     "type": "STRING",
+     "comment": "PII"
+    },
+    {
+     "name": "Phone",
+     "type": "STRING",
+     "comment": "PII"
+    },
+    {
+     "name": "MailingCountry",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "GDPR_Consent__c",
+     "type": "BOOLEAN",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "Id"
+   ],
+   "primary_key_source": "declared",
+   "row_count": 1200,
+   "domain": "governance"
+  },
+  {
+   "name": "bronze_sf_case",
+   "table": "mdt_bronze.bronze_sf_case",
+   "dataset": "sf_case",
+   "schema": "mdt_bronze",
+   "full_name": "main.mdt_bronze.bronze_sf_case",
+   "layer": "bronze",
+   "store": "uc",
+   "comment": "Salesforce service cases (synthetic).",
+   "columns": [
+    {
+     "name": "Id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "CaseNumber",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "AssetId",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "Device_Serial__c",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "Lot_Number__c",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "Patient_Involved__c",
+     "type": "BOOLEAN",
+     "comment": ""
+    },
+    {
+     "name": "CreatedDate",
+     "type": "TIMESTAMP",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "Id"
+   ],
+   "primary_key_source": "declared",
+   "row_count": 2310,
+   "domain": "post-market"
+  },
+  {
+   "name": "bronze_sf_implant",
+   "table": "mdt_bronze.bronze_sf_implant",
+   "dataset": "sf_implant",
+   "schema": "mdt_bronze",
+   "full_name": "main.mdt_bronze.bronze_sf_implant",
+   "layer": "bronze",
+   "store": "uc",
+   "comment": "Salesforce implant records (PHI before tokenization; synthetic).",
+   "columns": [
+    {
+     "name": "Id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "Hospital_Account__c",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "Device_Serial__c",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "Implant_Date__c",
+     "type": "DATE",
+     "comment": ""
+    },
+    {
+     "name": "Patient_MRN__c",
+     "type": "STRING",
+     "comment": "PHI"
+    }
+   ],
+   "primary_key": [
+    "Id"
+   ],
+   "primary_key_source": "declared",
+   "row_count": 6900,
+   "domain": "traceability"
+  },
+  {
+   "name": "bronze_mes_genealogy",
+   "table": "mdt_bronze.bronze_mes_genealogy",
+   "dataset": "mes_genealogy",
+   "schema": "mdt_bronze",
+   "full_name": "main.mdt_bronze.bronze_mes_genealogy",
+   "layer": "bronze",
+   "store": "uc",
+   "comment": "MES component consumption (genealogy edges, synthetic).",
+   "columns": [
+    {
+     "name": "consumption_id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "assembly_lot_id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "component_lot_id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "qty_consumed",
+     "type": "DOUBLE",
+     "comment": ""
+    },
+    {
+     "name": "consumed_ts",
+     "type": "TIMESTAMP",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "consumption_id"
+   ],
+   "primary_key_source": "declared",
+   "row_count": 4120,
+   "domain": "manufacturing-quality"
+  },
+  {
+   "name": "bronze_mes_serial_assignment",
+   "table": "mdt_bronze.bronze_mes_serial_assignment",
+   "dataset": "mes_serial_assignment",
+   "schema": "mdt_bronze",
+   "full_name": "main.mdt_bronze.bronze_mes_serial_assignment",
+   "layer": "bronze",
+   "store": "uc",
+   "comment": "MES serial / UDI assignment at final test (synthetic).",
+   "columns": [
+    {
+     "name": "serial_number",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "lot_id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "udi_di",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "udi_pi",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "final_test_result",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "firmware_version",
+     "type": "STRING",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "serial_number"
+   ],
+   "primary_key_source": "declared",
+   "row_count": 52025,
+   "domain": "traceability"
+  },
+  {
+   "name": "bronze_mes_process_measurement",
+   "table": "mdt_bronze.bronze_mes_process_measurement",
+   "dataset": "mes_process_measurement",
+   "schema": "mdt_bronze",
+   "full_name": "main.mdt_bronze.bronze_mes_process_measurement",
+   "layer": "bronze",
+   "store": "uc",
+   "comment": "MES in-process measurements (synthetic).",
+   "columns": [
+    {
+     "name": "measurement_id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "lot_id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "line_id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "step",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "parameter",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "comment": ""
+    },
+    {
+     "name": "sample_ts",
+     "type": "TIMESTAMP",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "measurement_id"
+   ],
+   "primary_key_source": "declared",
+   "row_count": 211000,
+   "domain": "manufacturing-quality"
+  },
+  {
+   "name": "bronze_iot_telemetry",
+   "table": "mdt_bronze.bronze_iot_telemetry",
+   "dataset": "iot_telemetry",
+   "schema": "mdt_bronze",
+   "full_name": "main.mdt_bronze.bronze_iot_telemetry",
+   "layer": "bronze",
+   "store": "uc",
+   "comment": "Connected-device telemetry, NDJSON gzip (synthetic).",
+   "columns": [
+    {
+     "name": "messageId",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "deviceSerial",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "eventTime",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "firmware",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "metrics",
+     "type": "STRUCT<battery_v",
+     "comment": "DOUBLE>"
+    },
+    {
+     "name": "alarms",
+     "type": "ARRAY<STRUCT<code",
+     "comment": "STRING>>"
+    }
+   ],
+   "primary_key": [
+    "messageId"
+   ],
+   "primary_key_source": "declared",
+   "row_count": 2909000,
+   "domain": "telemetry-ml"
+  },
+  {
+   "name": "bronze_qms_complaint",
+   "table": "mdt_bronze.bronze_qms_complaint",
+   "dataset": "qms_complaint",
+   "schema": "mdt_bronze",
+   "full_name": "main.mdt_bronze.bronze_qms_complaint",
+   "layer": "bronze",
+   "store": "uc",
+   "comment": "QMS complaints (synthetic).",
+   "columns": [
+    {
+     "name": "complaint_id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "sf_case_id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "serial_number",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "lot_id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "failure_mode_code",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "reportable",
+     "type": "BOOLEAN",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "complaint_id"
+   ],
+   "primary_key_source": "declared",
+   "row_count": 2310,
+   "domain": "post-market"
+  },
+  {
+   "name": "bronze_qms_recall",
+   "table": "mdt_bronze.bronze_qms_recall",
+   "dataset": "qms_recall",
+   "schema": "mdt_bronze",
+   "full_name": "main.mdt_bronze.bronze_qms_recall",
+   "layer": "bronze",
+   "store": "uc",
+   "comment": "QMS recalls with declared scope (synthetic).",
+   "columns": [
+    {
+     "name": "recall_id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "classification",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "action_type",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "scope_lots",
+     "type": "ARRAY<STRING>",
+     "comment": ""
+    },
+    {
+     "name": "initiated_date",
+     "type": "DATE",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "recall_id"
+   ],
+   "primary_key_source": "declared",
+   "row_count": 2,
+   "domain": "recall"
+  },
+  {
+   "name": "ref_country",
+   "table": "mdt_bronze.ref_country",
+   "dataset": "ref_country",
+   "schema": "mdt_bronze",
+   "full_name": "main.mdt_bronze.ref_country",
+   "layer": "ref",
+   "store": "uc",
+   "comment": "Countries, regions and GDPR scope.",
+   "columns": [
+    {
+     "name": "country_code",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "country_name",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "region",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "gdpr_scope",
+     "type": "BOOLEAN",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "country_code"
+   ],
+   "primary_key_source": "declared",
+   "row_count": 18,
+   "domain": "traceability"
+  },
+  {
+   "name": "silver_serial",
+   "table": "mdt_silver.silver_serial",
+   "dataset": "silver_serial",
+   "schema": "mdt_silver",
+   "full_name": "main.mdt_silver.silver_serial",
+   "layer": "silver",
+   "store": "uc",
+   "comment": "Validated UDI per serial: GS1 check digit and parsed AIs.",
+   "columns": [
+    {
+     "name": "serial_number",
+     "type": "STRING",
+     "comment": "Serial"
+    },
+    {
+     "name": "lot_id",
+     "type": "STRING",
+     "comment": "Finished lot"
+    },
+    {
+     "name": "udi_di",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "udi_valid",
+     "type": "BOOLEAN",
+     "comment": ""
+    },
+    {
+     "name": "mfg_ts",
+     "type": "TIMESTAMP",
+     "comment": ""
+    },
+    {
+     "name": "firmware_version",
+     "type": "STRING",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "serial_number"
+   ],
+   "primary_key_source": "declared",
+   "row_count": 52000,
+   "domain": "traceability"
+  },
+  {
+   "name": "silver_lot",
+   "table": "mdt_silver.silver_lot",
+   "dataset": "silver_lot",
+   "schema": "mdt_silver",
+   "full_name": "main.mdt_silver.silver_lot",
+   "layer": "silver",
+   "store": "uc",
+   "comment": "Every lot (raw / sub-assembly / finished) with batch status and CoA result.",
+   "columns": [
+    {
+     "name": "lot_id",
+     "type": "STRING",
+     "comment": "Lot"
+    },
+    {
+     "name": "material_id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "material_type",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "supplier_id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "plant_id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "batch_status",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "coa_status",
+     "type": "STRING",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "lot_id"
+   ],
+   "primary_key_source": "declared",
+   "row_count": 1460,
+   "domain": "traceability"
+  },
+  {
+   "name": "silver_genealogy",
+   "table": "mdt_silver.silver_genealogy",
+   "dataset": "silver_genealogy",
+   "schema": "mdt_silver",
+   "full_name": "main.mdt_silver.silver_genealogy",
+   "layer": "silver",
+   "store": "uc",
+   "comment": "Lot-to-lot genealogy edges.",
+   "columns": [
+    {
+     "name": "assembly_lot_id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "component_lot_id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "qty_consumed",
+     "type": "DOUBLE",
+     "comment": ""
+    },
+    {
+     "name": "consumed_date",
+     "type": "DATE",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "assembly_lot_id",
+    "component_lot_id"
+   ],
+   "primary_key_source": "declared",
+   "row_count": 4120,
+   "domain": "traceability"
+  },
+  {
+   "name": "silver_customer",
+   "table": "mdt_silver.silver_customer",
+   "dataset": "silver_customer",
+   "schema": "mdt_silver",
+   "full_name": "main.mdt_silver.silver_customer",
+   "layer": "silver",
+   "store": "uc",
+   "comment": "Customers, AUTO CDC SCD Type 2 from KNA1 changes (no street / phone / email).",
+   "columns": [
+    {
+     "name": "customer_id",
+     "type": "STRING",
+     "comment": "Customer"
+    },
+    {
+     "name": "customer_name",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "country_code",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "region",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "__START_AT",
+     "type": "TIMESTAMP",
+     "comment": ""
+    },
+    {
+     "name": "__END_AT",
+     "type": "TIMESTAMP",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "customer_id",
+    "__START_AT"
+   ],
+   "primary_key_source": "declared",
+   "row_count": 880,
+   "domain": "post-market"
+  },
+  {
+   "name": "silver_contact",
+   "table": "mdt_silver.silver_contact",
+   "dataset": "silver_contact",
+   "schema": "mdt_silver",
+   "full_name": "main.mdt_silver.silver_contact",
+   "layer": "silver",
+   "store": "uc",
+   "comment": "Business contacts; email / phone / names carry UC column masks.",
+   "columns": [
+    {
+     "name": "contact_token",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "account_id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "email",
+     "type": "STRING",
+     "comment": "Masked"
+    },
+    {
+     "name": "phone",
+     "type": "STRING",
+     "comment": "Masked"
+    },
+    {
+     "name": "country_code",
+     "type": "STRING",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "contact_token"
+   ],
+   "primary_key_source": "declared",
+   "row_count": 1200,
+   "domain": "governance"
+  },
+  {
+   "name": "silver_pii_vault",
+   "table": "mdt_silver.silver_pii_vault",
+   "dataset": "silver_pii_vault",
+   "schema": "mdt_silver",
+   "full_name": "main.mdt_silver.silver_pii_vault",
+   "layer": "silver",
+   "store": "uc",
+   "comment": "Token \u2192 PII values; row filter limits it to privacy readers.",
+   "columns": [
+    {
+     "name": "token",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "pii_class",
+     "type": "STRING",
+     "comment": "CONTACT / PATIENT"
+    },
+    {
+     "name": "subject_id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "attribute",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "value",
+     "type": "STRING",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "token",
+    "attribute"
+   ],
+   "primary_key_source": "declared",
+   "row_count": 9400,
+   "domain": "governance"
+  },
+  {
+   "name": "silver_complaint",
+   "table": "mdt_silver.silver_complaint",
+   "dataset": "silver_complaint",
+   "schema": "mdt_silver",
+   "full_name": "main.mdt_silver.silver_complaint",
+   "layer": "silver",
+   "store": "uc",
+   "comment": "Complaints linked to a serial or lot (redacted description).",
+   "columns": [
+    {
+     "name": "complaint_id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "serial_number",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "lot_id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "linked_by",
+     "type": "STRING",
+     "comment": "SERIAL / LOT / UNLINKED"
+    },
+    {
+     "name": "failure_mode_code",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "received_date",
+     "type": "DATE",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "complaint_id"
+   ],
+   "primary_key_source": "declared",
+   "row_count": 2310,
+   "domain": "post-market"
+  },
+  {
+   "name": "silver_device_telemetry",
+   "table": "mdt_silver.silver_device_telemetry",
+   "dataset": "silver_device_telemetry",
+   "schema": "mdt_silver",
+   "full_name": "main.mdt_silver.silver_device_telemetry",
+   "layer": "silver",
+   "store": "uc",
+   "comment": "Flattened, typed, de-duplicated telemetry (valid rows only).",
+   "columns": [
+    {
+     "name": "message_id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "serial_number",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "event_ts",
+     "type": "TIMESTAMP",
+     "comment": ""
+    },
+    {
+     "name": "battery_v",
+     "type": "DOUBLE",
+     "comment": ""
+    },
+    {
+     "name": "runtime_on_battery_min",
+     "type": "DOUBLE",
+     "comment": ""
+    },
+    {
+     "name": "alarm_count",
+     "type": "INT",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "message_id"
+   ],
+   "primary_key_source": "declared",
+   "row_count": 2880000,
+   "domain": "telemetry-ml"
+  },
+  {
+   "name": "silver_quarantine",
+   "table": "mdt_silver.silver_quarantine",
+   "dataset": "silver_quarantine",
+   "schema": "mdt_silver",
+   "full_name": "main.mdt_silver.silver_quarantine",
+   "layer": "silver",
+   "store": "uc",
+   "comment": "Rows rejected by silver expectations, with the rule that rejected them.",
+   "columns": [
+    {
+     "name": "source_table",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "rule_name",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "record_json",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "_ingest_file",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "quarantined_at",
+     "type": "TIMESTAMP",
+     "comment": ""
+    }
+   ],
+   "primary_key": [],
+   "primary_key_source": "declared",
+   "row_count": 505,
+   "domain": "data-quality"
+  },
+  {
+   "name": "gold_device_trace",
+   "table": "mdt_gold.gold_device_trace",
+   "dataset": "device_trace",
+   "schema": "mdt_gold",
+   "full_name": "main.mdt_gold.gold_device_trace",
+   "layer": "gold",
+   "store": "uc",
+   "comment": "One row per serialized device: UDI, lot, plant, shipment, customer, install / implant, complaints, recalls, health.",
+   "columns": [
+    {
+     "name": "serial_number",
+     "type": "STRING",
+     "comment": "Serial"
+    },
+    {
+     "name": "udi_di",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "product_code",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "finished_lot_id",
+     "type": "STRING",
+     "comment": "Finished lot"
+    },
+    {
+     "name": "customer_id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "country_code",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "lifecycle_status",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "under_recall",
+     "type": "BOOLEAN",
+     "comment": ""
+    },
+    {
+     "name": "health_status",
+     "type": "STRING",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "serial_number"
+   ],
+   "primary_key_source": "declared",
+   "row_count": 52000,
+   "domain": "traceability"
+  },
+  {
+   "name": "gold_lot_closure",
+   "table": "mdt_gold.gold_lot_closure",
+   "dataset": "lot_closure",
+   "schema": "mdt_gold",
+   "full_name": "main.mdt_gold.gold_lot_closure",
+   "layer": "gold",
+   "store": "uc",
+   "comment": "Transitive closure of the genealogy (depth 0 = self row).",
+   "columns": [
+    {
+     "name": "upstream_lot_id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "downstream_lot_id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "downstream_product_code",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "depth",
+     "type": "INT",
+     "comment": ""
+    },
+    {
+     "name": "path",
+     "type": "STRING",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "upstream_lot_id",
+    "downstream_lot_id"
+   ],
+   "primary_key_source": "declared",
+   "row_count": 9800,
+   "domain": "traceability"
+  },
+  {
+   "name": "gold_lot_summary",
+   "table": "mdt_gold.gold_lot_summary",
+   "dataset": "lot_summary",
+   "schema": "mdt_gold",
+   "full_name": "main.mdt_gold.gold_lot_summary",
+   "layer": "gold",
+   "store": "uc",
+   "comment": "Every lot with quality and field counts.",
+   "columns": [
+    {
+     "name": "lot_id",
+     "type": "STRING",
+     "comment": "Lot"
+    },
+    {
+     "name": "material_id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "supplier_id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "units_in_field",
+     "type": "INT",
+     "comment": ""
+    },
+    {
+     "name": "ncr_count",
+     "type": "INT",
+     "comment": ""
+    },
+    {
+     "name": "complaint_count",
+     "type": "INT",
+     "comment": ""
+    },
+    {
+     "name": "coa_status",
+     "type": "STRING",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "lot_id"
+   ],
+   "primary_key_source": "declared",
+   "row_count": 1460,
+   "domain": "manufacturing-quality"
+  },
+  {
+   "name": "gold_spc_points",
+   "table": "mdt_gold.gold_spc_points",
+   "dataset": "spc_points",
+   "schema": "mdt_gold",
+   "full_name": "main.mdt_gold.gold_spc_points",
+   "layer": "gold",
+   "store": "uc",
+   "comment": "Daily SPC points with control limits and Western Electric rules.",
+   "columns": [
+    {
+     "name": "plant_id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "line_id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "step",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "parameter",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "sample_date",
+     "type": "DATE",
+     "comment": ""
+    },
+    {
+     "name": "mean_value",
+     "type": "DOUBLE",
+     "comment": ""
+    },
+    {
+     "name": "ucl",
+     "type": "DOUBLE",
+     "comment": ""
+    },
+    {
+     "name": "lcl",
+     "type": "DOUBLE",
+     "comment": ""
+    },
+    {
+     "name": "rule_any",
+     "type": "BOOLEAN",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "plant_id",
+    "line_id",
+    "step",
+    "parameter",
+    "sample_date"
+   ],
+   "primary_key_source": "declared",
+   "row_count": 8640,
+   "domain": "manufacturing-quality"
+  },
+  {
+   "name": "gold_complaints",
+   "table": "mdt_gold.gold_complaints",
+   "dataset": "complaints",
+   "schema": "mdt_gold",
+   "full_name": "main.mdt_gold.gold_complaints",
+   "layer": "gold",
+   "store": "uc",
+   "comment": "Complaints with reporting timeliness (region row filter).",
+   "columns": [
+    {
+     "name": "complaint_id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "serial_number",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "lot_id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "region",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "failure_mode_code",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "reportable",
+     "type": "BOOLEAN",
+     "comment": ""
+    },
+    {
+     "name": "report_on_time",
+     "type": "BOOLEAN",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "complaint_id"
+   ],
+   "primary_key_source": "declared",
+   "row_count": 2310,
+   "domain": "post-market"
+  },
+  {
+   "name": "gold_complaint_signals",
+   "table": "mdt_gold.gold_complaint_signals",
+   "dataset": "complaint_signals",
+   "schema": "mdt_gold",
+   "full_name": "main.mdt_gold.gold_complaint_signals",
+   "layer": "gold",
+   "store": "uc",
+   "comment": "Weekly complaint signal detection per product \u00d7 failure mode.",
+   "columns": [
+    {
+     "name": "week_start",
+     "type": "DATE",
+     "comment": ""
+    },
+    {
+     "name": "product_code",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "failure_mode_code",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "observed",
+     "type": "INT",
+     "comment": ""
+    },
+    {
+     "name": "expected",
+     "type": "DOUBLE",
+     "comment": ""
+    },
+    {
+     "name": "z_score",
+     "type": "DOUBLE",
+     "comment": ""
+    },
+    {
+     "name": "signal",
+     "type": "BOOLEAN",
+     "comment": ""
+    },
+    {
+     "name": "classification",
+     "type": "STRING",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "product_code",
+    "failure_mode_code",
+    "week_start"
+   ],
+   "primary_key_source": "declared",
+   "row_count": 6300,
+   "domain": "post-market"
+  },
+  {
+   "name": "gold_recall_scope",
+   "table": "mdt_gold.gold_recall_scope",
+   "dataset": "recall_scope",
+   "schema": "mdt_gold",
+   "full_name": "main.mdt_gold.gold_recall_scope",
+   "layer": "gold",
+   "store": "uc",
+   "comment": "Recall scope per lot: QMS-declared vs genealogy, with the scope gap.",
+   "columns": [
+    {
+     "name": "recall_id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "lot_id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "in_qms_scope",
+     "type": "BOOLEAN",
+     "comment": ""
+    },
+    {
+     "name": "in_genealogy_scope",
+     "type": "BOOLEAN",
+     "comment": ""
+    },
+    {
+     "name": "scope_gap",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "units",
+     "type": "INT",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "recall_id",
+    "lot_id"
+   ],
+   "primary_key_source": "declared",
+   "row_count": 20,
+   "domain": "recall"
+  },
+  {
+   "name": "gold_recall_affected_devices",
+   "table": "mdt_gold.gold_recall_affected_devices",
+   "dataset": "recall_affected_devices",
+   "schema": "mdt_gold",
+   "full_name": "main.mdt_gold.gold_recall_affected_devices",
+   "layer": "gold",
+   "store": "uc",
+   "comment": "Every device in a recall's genealogy or firmware scope.",
+   "columns": [
+    {
+     "name": "recall_id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "serial_number",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "finished_lot_id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "customer_id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "patient_token",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "scope_basis",
+     "type": "STRING",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "recall_id",
+    "serial_number"
+   ],
+   "primary_key_source": "declared",
+   "row_count": 2900,
+   "domain": "recall"
+  },
+  {
+   "name": "gold_recall_summary",
+   "table": "mdt_gold.gold_recall_summary",
+   "dataset": "recall_summary",
+   "schema": "mdt_gold",
+   "full_name": "main.mdt_gold.gold_recall_summary",
+   "layer": "gold",
+   "store": "uc",
+   "comment": "One row per recall: lots, units by status, customers, countries, patients.",
+   "columns": [
+    {
+     "name": "recall_id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "title",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "qms_scope_lots",
+     "type": "INT",
+     "comment": ""
+    },
+    {
+     "name": "genealogy_scope_lots",
+     "type": "INT",
+     "comment": ""
+    },
+    {
+     "name": "missed_lots",
+     "type": "INT",
+     "comment": ""
+    },
+    {
+     "name": "affected_units",
+     "type": "INT",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "recall_id"
+   ],
+   "primary_key_source": "declared",
+   "row_count": 2,
+   "domain": "recall"
+  },
+  {
+   "name": "device_health_alerts",
+   "table": "mdt_gold.device_health_alerts",
+   "dataset": "device_health_alerts",
+   "schema": "mdt_gold",
+   "full_name": "main.mdt_gold.device_health_alerts",
+   "layer": "gold",
+   "store": "uc",
+   "comment": "Streaming health alerts (Structured Streaming foreachBatch MERGE).",
+   "columns": [
+    {
+     "name": "alert_id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "serial_number",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "rule_code",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "severity",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "window_start",
+     "type": "TIMESTAMP",
+     "comment": ""
+    },
+    {
+     "name": "metric_value",
+     "type": "DOUBLE",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "alert_id"
+   ],
+   "primary_key_source": "declared",
+   "row_count": 1840,
+   "domain": "telemetry-ml"
+  },
+  {
+   "name": "dq_test_results",
+   "table": "mdt_gold.dq_test_results",
+   "dataset": "dq_test_results",
+   "schema": "mdt_gold",
+   "full_name": "main.mdt_gold.dq_test_results",
+   "layer": "gold",
+   "store": "uc",
+   "comment": "Verify job results: DQ, truth, contract, governance and Lakebase tests.",
+   "columns": [
+    {
+     "name": "run_id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "test_id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "category",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "status",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "observed",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "expected",
+     "type": "STRING",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "run_id",
+    "test_id"
+   ],
+   "primary_key_source": "declared",
+   "row_count": 96,
+   "domain": "data-quality"
+  },
+  {
+   "name": "device_failure_risk",
+   "table": "mdt_gold.device_failure_risk",
+   "dataset": "device_failure_risk",
+   "schema": "mdt_gold",
+   "full_name": "main.mdt_gold.device_failure_risk",
+   "layer": "gold",
+   "store": "uc",
+   "comment": "Latest failure-risk score per monitored device (champion model).",
+   "columns": [
+    {
+     "name": "serial_number",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "risk_score",
+     "type": "DOUBLE",
+     "comment": ""
+    },
+    {
+     "name": "risk_band",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "top_drivers",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "model_version",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "scored_at",
+     "type": "TIMESTAMP",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "serial_number"
+   ],
+   "primary_key_source": "declared",
+   "row_count": 6000,
+   "domain": "telemetry-ml"
+  },
+  {
+   "name": "ml_model_metrics",
+   "table": "mdt_gold.ml_model_metrics",
+   "dataset": "ml_model_metrics",
+   "schema": "mdt_gold",
+   "full_name": "main.mdt_gold.ml_model_metrics",
+   "layer": "gold",
+   "store": "uc",
+   "comment": "Train / test metrics per model version.",
+   "columns": [
+    {
+     "name": "model_version",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "split",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "metric",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "model_version",
+    "split",
+    "metric"
+   ],
+   "primary_key_source": "declared",
+   "row_count": 12,
+   "domain": "telemetry-ml"
+  },
+  {
+   "name": "classification_inventory",
+   "table": "mdt_gov.classification_inventory",
+   "dataset": "classification_inventory",
+   "schema": "mdt_gov",
+   "full_name": "main.mdt_gov.classification_inventory",
+   "layer": "gov",
+   "store": "uc",
+   "comment": "Column classification tags applied by governance_apply.",
+   "columns": [
+    {
+     "name": "full_name",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "column_name",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "tag_key",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "tag_value",
+     "type": "STRING",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "full_name",
+    "column_name",
+    "tag_key"
+   ],
+   "primary_key_source": "declared",
+   "row_count": 64,
+   "domain": "governance"
+  },
+  {
+   "name": "policy_inventory",
+   "table": "mdt_gov.policy_inventory",
+   "dataset": "policy_inventory",
+   "schema": "mdt_gov",
+   "full_name": "main.mdt_gov.policy_inventory",
+   "layer": "gov",
+   "store": "uc",
+   "comment": "Row filters and column masks with their functions.",
+   "columns": [
+    {
+     "name": "full_name",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "column_name",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "policy_type",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "function_name",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "description",
+     "type": "STRING",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "full_name",
+    "column_name",
+    "policy_type"
+   ],
+   "primary_key_source": "declared",
+   "row_count": 9,
+   "domain": "governance"
+  },
+  {
+   "name": "audit_events",
+   "table": "mdt_gov.audit_events",
+   "dataset": "audit_events",
+   "schema": "mdt_gov",
+   "full_name": "main.mdt_gov.audit_events",
+   "layer": "gov",
+   "store": "uc",
+   "comment": "Unity Catalog audit events on this solution's schemas (last 14 days).",
+   "columns": [
+    {
+     "name": "event_time",
+     "type": "TIMESTAMP",
+     "comment": ""
+    },
+    {
+     "name": "user_identity",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "service_name",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "action_name",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "securable",
+     "type": "STRING",
+     "comment": ""
+    }
+   ],
+   "primary_key": [],
+   "primary_key_source": "declared",
+   "row_count": 4100,
+   "domain": "governance"
+  },
+  {
+   "name": "gdpr_erasure_log",
+   "table": "mdt_gov.gdpr_erasure_log",
+   "dataset": "gdpr_erasure_log",
+   "schema": "mdt_gov",
+   "full_name": "main.mdt_gov.gdpr_erasure_log",
+   "layer": "gov",
+   "store": "uc",
+   "comment": "Evidence of each applied GDPR erasure: table, rows deleted, Delta version.",
+   "columns": [
+    {
+     "name": "request_id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "subject_id",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "table_name",
+     "type": "STRING",
+     "comment": ""
+    },
+    {
+     "name": "rows_deleted",
+     "type": "BIGINT",
+     "comment": ""
+    },
+    {
+     "name": "delta_version",
+     "type": "BIGINT",
+     "comment": ""
+    },
+    {
+     "name": "applied_at",
+     "type": "TIMESTAMP",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "request_id",
+    "table_name"
+   ],
+   "primary_key_source": "declared",
+   "row_count": 0,
+   "domain": "governance"
+  },
+  {
+   "name": "serving_device_trace",
+   "table": "mdt_ops.serving_device_trace",
+   "dataset": "serving_device_trace",
+   "schema": "mdt_ops",
+   "full_name": "databricks_postgres.mdt_ops.serving_device_trace",
+   "layer": "lakebase",
+   "store": "lakebase",
+   "comment": "Serving copy of gold_device_trace (indexed on serial, lot, product).",
+   "columns": [
+    {
+     "name": "serial_number",
+     "type": "text",
+     "comment": ""
+    },
+    {
+     "name": "finished_lot_id",
+     "type": "text",
+     "comment": ""
+    },
+    {
+     "name": "product_code",
+     "type": "text",
+     "comment": ""
+    },
+    {
+     "name": "customer_id",
+     "type": "text",
+     "comment": ""
+    },
+    {
+     "name": "lifecycle_status",
+     "type": "text",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "serial_number"
+   ],
+   "primary_key_source": "declared",
+   "row_count": null,
+   "domain": "traceability"
+  },
+  {
+   "name": "serving_lot_closure",
+   "table": "mdt_ops.serving_lot_closure",
+   "dataset": "serving_lot_closure",
+   "schema": "mdt_ops",
+   "full_name": "databricks_postgres.mdt_ops.serving_lot_closure",
+   "layer": "lakebase",
+   "store": "lakebase",
+   "comment": "Serving copy of gold_lot_closure for the recall simulator.",
+   "columns": [
+    {
+     "name": "upstream_lot_id",
+     "type": "text",
+     "comment": ""
+    },
+    {
+     "name": "downstream_lot_id",
+     "type": "text",
+     "comment": ""
+    },
+    {
+     "name": "depth",
+     "type": "integer",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "upstream_lot_id",
+    "downstream_lot_id"
+   ],
+   "primary_key_source": "declared",
+   "row_count": null,
+   "domain": "recall"
+  },
+  {
+   "name": "live_device_alerts",
+   "table": "mdt_ops.live_device_alerts",
+   "dataset": "live_device_alerts",
+   "schema": "mdt_ops",
+   "full_name": "databricks_postgres.mdt_ops.live_device_alerts",
+   "layer": "lakebase",
+   "store": "lakebase",
+   "comment": "Alerts upserted by the streaming job in each micro-batch.",
+   "columns": [
+    {
+     "name": "alert_id",
+     "type": "text",
+     "comment": ""
+    },
+    {
+     "name": "serial_number",
+     "type": "text",
+     "comment": ""
+    },
+    {
+     "name": "rule_code",
+     "type": "text",
+     "comment": ""
+    },
+    {
+     "name": "severity",
+     "type": "text",
+     "comment": ""
+    },
+    {
+     "name": "detected_at",
+     "type": "timestamptz",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "alert_id"
+   ],
+   "primary_key_source": "declared",
+   "row_count": null,
+   "domain": "telemetry-ml"
+  },
+  {
+   "name": "alert_triage",
+   "table": "mdt_ops.alert_triage",
+   "dataset": "alert_triage",
+   "schema": "mdt_ops",
+   "full_name": "databricks_postgres.mdt_ops.alert_triage",
+   "layer": "lakebase",
+   "store": "lakebase",
+   "comment": "Human triage decision per alert (acknowledge / escalate / dismiss).",
+   "columns": [
+    {
+     "name": "triage_id",
+     "type": "uuid",
+     "comment": ""
+    },
+    {
+     "name": "alert_id",
+     "type": "text",
+     "comment": ""
+    },
+    {
+     "name": "decision",
+     "type": "text",
+     "comment": ""
+    },
+    {
+     "name": "note",
+     "type": "text",
+     "comment": ""
+    },
+    {
+     "name": "actor",
+     "type": "text",
+     "comment": ""
+    },
+    {
+     "name": "at",
+     "type": "timestamptz",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "triage_id"
+   ],
+   "primary_key_source": "declared",
+   "row_count": null,
+   "domain": "governed-ops"
+  },
+  {
+   "name": "recall_investigation",
+   "table": "mdt_ops.recall_investigation",
+   "dataset": "recall_investigation",
+   "schema": "mdt_ops",
+   "full_name": "databricks_postgres.mdt_ops.recall_investigation",
+   "layer": "lakebase",
+   "store": "lakebase",
+   "comment": "Draft recall investigations with a hashed device scope.",
+   "columns": [
+    {
+     "name": "investigation_id",
+     "type": "uuid",
+     "comment": ""
+    },
+    {
+     "name": "title",
+     "type": "text",
+     "comment": ""
+    },
+    {
+     "name": "trigger_lot_ids",
+     "type": "text",
+     "comment": ""
+    },
+    {
+     "name": "status",
+     "type": "text",
+     "comment": ""
+    },
+    {
+     "name": "scope_hash",
+     "type": "text",
+     "comment": ""
+    },
+    {
+     "name": "created_by",
+     "type": "text",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "investigation_id"
+   ],
+   "primary_key_source": "declared",
+   "row_count": null,
+   "domain": "governed-ops"
+  },
+  {
+   "name": "recall_signature",
+   "table": "mdt_ops.recall_signature",
+   "dataset": "recall_signature",
+   "schema": "mdt_ops",
+   "full_name": "databricks_postgres.mdt_ops.recall_signature",
+   "layer": "lakebase",
+   "store": "lakebase",
+   "comment": "21 CFR Part 11 style e-signatures; one APPROVED per investigation.",
+   "columns": [
+    {
+     "name": "signature_id",
+     "type": "uuid",
+     "comment": ""
+    },
+    {
+     "name": "investigation_id",
+     "type": "uuid",
+     "comment": ""
+    },
+    {
+     "name": "signer",
+     "type": "text",
+     "comment": ""
+    },
+    {
+     "name": "meaning",
+     "type": "text",
+     "comment": ""
+    },
+    {
+     "name": "reason",
+     "type": "text",
+     "comment": ""
+    },
+    {
+     "name": "scope_hash",
+     "type": "text",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "signature_id"
+   ],
+   "primary_key_source": "declared",
+   "row_count": null,
+   "domain": "governed-ops"
+  },
+  {
+   "name": "gdpr_request",
+   "table": "mdt_ops.gdpr_request",
+   "dataset": "gdpr_request",
+   "schema": "mdt_ops",
+   "full_name": "databricks_postgres.mdt_ops.gdpr_request",
+   "layer": "lakebase",
+   "store": "lakebase",
+   "comment": "GDPR erasure requests and their evidence.",
+   "columns": [
+    {
+     "name": "request_id",
+     "type": "uuid",
+     "comment": ""
+    },
+    {
+     "name": "subject_id",
+     "type": "text",
+     "comment": ""
+    },
+    {
+     "name": "reason",
+     "type": "text",
+     "comment": ""
+    },
+    {
+     "name": "status",
+     "type": "text",
+     "comment": ""
+    },
+    {
+     "name": "requested_by",
+     "type": "text",
+     "comment": ""
+    },
+    {
+     "name": "job_run_id",
+     "type": "bigint",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "request_id"
+   ],
+   "primary_key_source": "declared",
+   "row_count": null,
+   "domain": "governed-ops"
+  },
+  {
+   "name": "app_admin",
+   "table": "mdt_ops.app_admin",
+   "dataset": "app_admin",
+   "schema": "mdt_ops",
+   "full_name": "databricks_postgres.mdt_ops.app_admin",
+   "layer": "lakebase",
+   "store": "lakebase",
+   "comment": "In-app admin delegation (reason required, revocable).",
+   "columns": [
+    {
+     "name": "email",
+     "type": "text",
+     "comment": ""
+    },
+    {
+     "name": "granted_by",
+     "type": "text",
+     "comment": ""
+    },
+    {
+     "name": "granted_at",
+     "type": "timestamptz",
+     "comment": ""
+    },
+    {
+     "name": "reason",
+     "type": "text",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "email"
+   ],
+   "primary_key_source": "declared",
+   "row_count": null,
+   "domain": "governed-ops"
+  },
+  {
+   "name": "audit_log",
+   "table": "mdt_ops.audit_log",
+   "dataset": "audit_log",
+   "schema": "mdt_ops",
+   "full_name": "databricks_postgres.mdt_ops.audit_log",
+   "layer": "lakebase",
+   "store": "lakebase",
+   "comment": "Append-only audit of every governed write.",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigserial",
+     "comment": ""
+    },
+    {
+     "name": "at",
+     "type": "timestamptz",
+     "comment": ""
+    },
+    {
+     "name": "actor",
+     "type": "text",
+     "comment": ""
+    },
+    {
+     "name": "action",
+     "type": "text",
+     "comment": ""
+    },
+    {
+     "name": "target",
+     "type": "text",
+     "comment": ""
+    },
+    {
+     "name": "detail",
+     "type": "jsonb",
+     "comment": ""
+    }
+   ],
+   "primary_key": [
+    "id"
+   ],
+   "primary_key_source": "declared",
+   "row_count": null,
+   "domain": "governed-ops"
+  }
+ ],
+ "domains": [
+  {
+   "id": "traceability",
+   "name": "Traceability",
+   "summary": "Serial / UDI \u2192 components \u2192 lots \u2192 plant \u2192 shipment \u2192 customer \u2192 install / implant.",
+   "tables": [
+    "mdt_bronze.bronze_sap_mara",
+    "mdt_bronze.bronze_sap_mch1",
+    "mdt_bronze.bronze_sap_deliveries",
+    "mdt_bronze.bronze_sap_serials",
+    "mdt_bronze.bronze_sf_implant",
+    "mdt_bronze.bronze_mes_serial_assignment",
+    "mdt_bronze.ref_country",
+    "mdt_silver.silver_serial",
+    "mdt_silver.silver_lot",
+    "mdt_silver.silver_genealogy",
+    "mdt_gold.gold_device_trace",
+    "mdt_gold.gold_lot_closure",
+    "mdt_ops.serving_device_trace"
+   ]
+  },
+  {
+   "id": "manufacturing-quality",
+   "name": "Manufacturing Quality",
+   "summary": "Lots, genealogy, in-process SPC and NCRs.",
+   "tables": [
+    "mdt_bronze.bronze_mes_genealogy",
+    "mdt_bronze.bronze_mes_process_measurement",
+    "mdt_gold.gold_lot_summary",
+    "mdt_gold.gold_spc_points"
+   ]
+  },
+  {
+   "id": "post-market",
+   "name": "Post-market",
+   "summary": "Cases, complaints, reportability and complaint signal detection.",
+   "tables": [
+    "mdt_bronze.bronze_sap_kna1",
+    "mdt_bronze.bronze_sf_case",
+    "mdt_bronze.bronze_qms_complaint",
+    "mdt_silver.silver_customer",
+    "mdt_silver.silver_complaint",
+    "mdt_gold.gold_complaints",
+    "mdt_gold.gold_complaint_signals"
+   ]
+  },
+  {
+   "id": "recall",
+   "name": "Recall",
+   "summary": "Recall scope from genealogy vs the QMS declaration, affected devices and the simulator.",
+   "tables": [
+    "mdt_bronze.bronze_qms_recall",
+    "mdt_gold.gold_recall_scope",
+    "mdt_gold.gold_recall_affected_devices",
+    "mdt_gold.gold_recall_summary",
+    "mdt_ops.serving_lot_closure"
+   ]
+  },
+  {
+   "id": "telemetry-ml",
+   "name": "Telemetry & ML",
+   "summary": "Device telemetry, streaming health alerts and failure-risk prediction.",
+   "tables": [
+    "mdt_bronze.bronze_iot_telemetry",
+    "mdt_silver.silver_device_telemetry",
+    "mdt_gold.device_health_alerts",
+    "mdt_gold.device_failure_risk",
+    "mdt_gold.ml_model_metrics",
+    "mdt_ops.live_device_alerts"
+   ]
+  },
+  {
+   "id": "data-quality",
+   "name": "Data Quality",
+   "summary": "Quarantine, expectation results and the verify job's tests.",
+   "tables": [
+    "mdt_silver.silver_quarantine",
+    "mdt_gold.dq_test_results"
+   ]
+  },
+  {
+   "id": "governance",
+   "name": "Governance",
+   "summary": "Classification, policies, PII vault, audit and GDPR erasure.",
+   "tables": [
+    "mdt_bronze.bronze_sf_contact",
+    "mdt_silver.silver_contact",
+    "mdt_silver.silver_pii_vault",
+    "mdt_gov.classification_inventory",
+    "mdt_gov.policy_inventory",
+    "mdt_gov.audit_events",
+    "mdt_gov.gdpr_erasure_log"
+   ]
+  },
+  {
+   "id": "governed-ops",
+   "name": "Governed decisions & audit",
+   "summary": "What the app writes in Lakebase: triage, recall investigations and e-signatures, GDPR requests, admins and the audit log.",
+   "tables": [
+    "mdt_ops.alert_triage",
+    "mdt_ops.recall_investigation",
+    "mdt_ops.recall_signature",
+    "mdt_ops.gdpr_request",
+    "mdt_ops.app_admin",
+    "mdt_ops.audit_log"
+   ]
+  }
+ ],
+ "relationships": [
+  {
+   "id": "rel-1",
+   "from": "mdt_bronze.bronze_sap_serials.CHARG",
+   "to": "mdt_bronze.bronze_sap_mch1.CHARG",
+   "label": "lot",
+   "from_table": "mdt_bronze.bronze_sap_serials",
+   "from_columns": [
+    "CHARG"
+   ],
+   "to_table": "mdt_bronze.bronze_sap_mch1",
+   "to_columns": [
+    "CHARG"
+   ],
+   "kind": "within"
+  },
+  {
+   "id": "rel-2",
+   "from": "mdt_silver.silver_serial.lot_id",
+   "to": "mdt_silver.silver_lot.lot_id",
+   "label": "built in lot",
+   "from_table": "mdt_silver.silver_serial",
+   "from_columns": [
+    "lot_id"
+   ],
+   "to_table": "mdt_silver.silver_lot",
+   "to_columns": [
+    "lot_id"
+   ],
+   "kind": "within"
+  },
+  {
+   "id": "rel-3",
+   "from": "mdt_silver.silver_genealogy.component_lot_id",
+   "to": "mdt_silver.silver_lot.lot_id",
+   "label": "component lot",
+   "from_table": "mdt_silver.silver_genealogy",
+   "from_columns": [
+    "component_lot_id"
+   ],
+   "to_table": "mdt_silver.silver_lot",
+   "to_columns": [
+    "lot_id"
+   ],
+   "kind": "within"
+  },
+  {
+   "id": "rel-4",
+   "from": "mdt_silver.silver_complaint.serial_number",
+   "to": "mdt_silver.silver_serial.serial_number",
+   "label": "device",
+   "from_table": "mdt_silver.silver_complaint",
+   "from_columns": [
+    "serial_number"
+   ],
+   "to_table": "mdt_silver.silver_serial",
+   "to_columns": [
+    "serial_number"
+   ],
+   "kind": "within"
+  },
+  {
+   "id": "rel-5",
+   "from": "mdt_silver.silver_device_telemetry.serial_number",
+   "to": "mdt_silver.silver_serial.serial_number",
+   "label": "device",
+   "from_table": "mdt_silver.silver_device_telemetry",
+   "from_columns": [
+    "serial_number"
+   ],
+   "to_table": "mdt_silver.silver_serial",
+   "to_columns": [
+    "serial_number"
+   ],
+   "kind": "within"
+  },
+  {
+   "id": "rel-6",
+   "from": "mdt_gold.gold_device_trace.finished_lot_id",
+   "to": "mdt_gold.gold_lot_summary.lot_id",
+   "label": "built in lot",
+   "from_table": "mdt_gold.gold_device_trace",
+   "from_columns": [
+    "finished_lot_id"
+   ],
+   "to_table": "mdt_gold.gold_lot_summary",
+   "to_columns": [
+    "lot_id"
+   ],
+   "kind": "within"
+  },
+  {
+   "id": "rel-7",
+   "from": "mdt_gold.gold_lot_closure.upstream_lot_id",
+   "to": "mdt_gold.gold_lot_summary.lot_id",
+   "label": "upstream lot",
+   "from_table": "mdt_gold.gold_lot_closure",
+   "from_columns": [
+    "upstream_lot_id"
+   ],
+   "to_table": "mdt_gold.gold_lot_summary",
+   "to_columns": [
+    "lot_id"
+   ],
+   "kind": "within"
+  },
+  {
+   "id": "rel-8",
+   "from": "mdt_gold.gold_complaints.serial_number",
+   "to": "mdt_gold.gold_device_trace.serial_number",
+   "label": "device",
+   "from_table": "mdt_gold.gold_complaints",
+   "from_columns": [
+    "serial_number"
+   ],
+   "to_table": "mdt_gold.gold_device_trace",
+   "to_columns": [
+    "serial_number"
+   ],
+   "kind": "within"
+  },
+  {
+   "id": "rel-9",
+   "from": "mdt_gold.gold_recall_scope.recall_id",
+   "to": "mdt_gold.gold_recall_summary.recall_id",
+   "label": "recall",
+   "from_table": "mdt_gold.gold_recall_scope",
+   "from_columns": [
+    "recall_id"
+   ],
+   "to_table": "mdt_gold.gold_recall_summary",
+   "to_columns": [
+    "recall_id"
+   ],
+   "kind": "within"
+  },
+  {
+   "id": "rel-10",
+   "from": "mdt_gold.gold_recall_affected_devices.serial_number",
+   "to": "mdt_gold.gold_device_trace.serial_number",
+   "label": "device",
+   "from_table": "mdt_gold.gold_recall_affected_devices",
+   "from_columns": [
+    "serial_number"
+   ],
+   "to_table": "mdt_gold.gold_device_trace",
+   "to_columns": [
+    "serial_number"
+   ],
+   "kind": "within"
+  },
+  {
+   "id": "rel-11",
+   "from": "mdt_gold.device_health_alerts.serial_number",
+   "to": "mdt_gold.gold_device_trace.serial_number",
+   "label": "device",
+   "from_table": "mdt_gold.device_health_alerts",
+   "from_columns": [
+    "serial_number"
+   ],
+   "to_table": "mdt_gold.gold_device_trace",
+   "to_columns": [
+    "serial_number"
+   ],
+   "kind": "within"
+  },
+  {
+   "id": "rel-12",
+   "from": "mdt_gold.device_failure_risk.serial_number",
+   "to": "mdt_gold.gold_device_trace.serial_number",
+   "label": "device",
+   "from_table": "mdt_gold.device_failure_risk",
+   "from_columns": [
+    "serial_number"
+   ],
+   "to_table": "mdt_gold.gold_device_trace",
+   "to_columns": [
+    "serial_number"
+   ],
+   "kind": "within"
+  },
+  {
+   "id": "rel-13",
+   "from": "mdt_ops.serving_device_trace.serial_number",
+   "to": "mdt_gold.gold_device_trace.serial_number",
+   "label": "serving copy",
+   "from_table": "mdt_ops.serving_device_trace",
+   "from_columns": [
+    "serial_number"
+   ],
+   "to_table": "mdt_gold.gold_device_trace",
+   "to_columns": [
+    "serial_number"
+   ],
+   "kind": "lakebase"
+  },
+  {
+   "id": "rel-14",
+   "from": "mdt_ops.alert_triage.alert_id",
+   "to": "mdt_ops.live_device_alerts.alert_id",
+   "label": "alert",
+   "from_table": "mdt_ops.alert_triage",
+   "from_columns": [
+    "alert_id"
+   ],
+   "to_table": "mdt_ops.live_device_alerts",
+   "to_columns": [
+    "alert_id"
+   ],
+   "kind": "lakebase"
+  },
+  {
+   "id": "rel-15",
+   "from": "mdt_ops.recall_signature.investigation_id",
+   "to": "mdt_ops.recall_investigation.investigation_id",
+   "label": "investigation",
+   "from_table": "mdt_ops.recall_signature",
+   "from_columns": [
+    "investigation_id"
+   ],
+   "to_table": "mdt_ops.recall_investigation",
+   "to_columns": [
+    "investigation_id"
+   ],
+   "kind": "lakebase"
+  }
+ ],
+ "architecture": {
+  "nodes": [
+   {
+    "id": "sor_sap",
+    "label": "SAP ERP",
+    "vendor": "ERP",
+    "kind": "external",
+    "zone": "outside",
+    "col": 0,
+    "row": 0,
+    "products": [],
+    "mono": "SAP",
+    "summary": "Materials, batches, customers, deliveries and serials.",
+    "facts": [
+     {
+      "label": "Write-back",
+      "value": "None (referenced, never written)"
+     }
+    ],
+    "targets": [
+     "mdt_bronze.bronze_sap_mara",
+     "mdt_bronze.bronze_sap_mch1",
+     "mdt_bronze.bronze_sap_kna1",
+     "mdt_bronze.bronze_sap_deliveries",
+     "mdt_bronze.bronze_sap_serials"
+    ]
+   },
+   {
+    "id": "sor_salesforce",
+    "label": "Salesforce",
+    "vendor": "CRM \u00b7 service",
+    "kind": "external",
+    "zone": "outside",
+    "col": 0,
+    "row": 1,
+    "products": [],
+    "mono": "SF",
+    "summary": "Accounts, contacts, assets, cases and implants.",
+    "facts": [
+     {
+      "label": "Write-back",
+      "value": "None (referenced, never written)"
+     }
+    ],
+    "targets": [
+     "mdt_bronze.bronze_sf_contact",
+     "mdt_bronze.bronze_sf_case",
+     "mdt_bronze.bronze_sf_implant"
+    ]
+   },
+   {
+    "id": "sor_mes",
+    "label": "MES",
+    "vendor": "manufacturing execution",
+    "kind": "external",
+    "zone": "outside",
+    "col": 0,
+    "row": 2,
+    "products": [],
+    "mono": "ME",
+    "summary": "Orders, genealogy, process data and serial / UDI assignment.",
+    "facts": [
+     {
+      "label": "Write-back",
+      "value": "None (referenced, never written)"
+     }
+    ],
+    "targets": [
+     "mdt_bronze.bronze_mes_genealogy",
+     "mdt_bronze.bronze_mes_serial_assignment",
+     "mdt_bronze.bronze_mes_process_measurement"
+    ]
+   },
+   {
+    "id": "sor_iot",
+    "label": "IoT devices",
+    "vendor": "connected fleet",
+    "kind": "external",
+    "zone": "outside",
+    "col": 0,
+    "row": 3,
+    "products": [],
+    "mono": "IO",
+    "summary": "Telemetry from the connected fleet.",
+    "facts": [
+     {
+      "label": "Write-back",
+      "value": "None (referenced, never written)"
+     }
+    ],
+    "targets": [
+     "mdt_bronze.bronze_iot_telemetry"
+    ]
+   },
+   {
+    "id": "sor_qms",
+    "label": "QMS",
+    "vendor": "quality system",
+    "kind": "external",
+    "zone": "outside",
+    "col": 0,
+    "row": 4,
+    "products": [],
+    "mono": "QM",
+    "summary": "Complaints, NCRs, CAPAs, recalls and supplier CoAs.",
+    "facts": [
+     {
+      "label": "Write-back",
+      "value": "None (referenced, never written)"
+     }
+    ],
+    "targets": [
+     "mdt_bronze.bronze_qms_complaint",
+     "mdt_bronze.bronze_qms_recall"
+    ]
+   },
+   {
+    "id": "bronze",
+    "label": "Bronze",
+    "kind": "layer",
+    "zone": "inside",
+    "col": 1,
+    "row": 0,
+    "lane": "bronze",
+    "products": [
+     "unity-catalog",
+     "delta-lake"
+    ],
+    "tables": 15,
+    "summary": "Auto Loader streaming tables, one per source.",
+    "facts": [
+     {
+      "label": "Schema",
+      "value": "main.mdt_bronze"
+     },
+     {
+      "label": "Tables",
+      "value": "15"
+     }
+    ]
+   },
+   {
+    "id": "silver",
+    "label": "Silver",
+    "kind": "layer",
+    "zone": "inside",
+    "col": 2,
+    "row": 0,
+    "lane": "silver",
+    "products": [
+     "unity-catalog",
+     "delta-lake"
+    ],
+    "tables": 9,
+    "summary": "Expectations, quarantine, SCD2, tokenization and masks.",
+    "facts": [
+     {
+      "label": "Schema",
+      "value": "main.mdt_silver"
+     },
+     {
+      "label": "Tables",
+      "value": "9"
+     }
+    ]
+   },
+   {
+    "id": "gold",
+    "label": "Gold",
+    "kind": "layer",
+    "zone": "inside",
+    "col": 3,
+    "row": 0,
+    "lane": "gold",
+    "products": [
+     "unity-catalog",
+     "delta-lake"
+    ],
+    "tables": 13,
+    "summary": "Traceability, KPIs, signals and recall impact.",
+    "facts": [
+     {
+      "label": "Schema",
+      "value": "main.mdt_gold"
+     },
+     {
+      "label": "Tables",
+      "value": "13"
+     }
+    ]
+   },
+   {
+    "id": "ml",
+    "label": "ML",
+    "kind": "layer",
+    "zone": "inside",
+    "col": 4,
+    "row": 0,
+    "lane": "ml",
+    "products": [
+     "mlflow",
+     "unity-catalog"
+    ],
+    "summary": "Failure model (UC, alias champion) and its scores."
+   },
+   {
+    "id": "gov",
+    "label": "Governance",
+    "kind": "layer",
+    "zone": "inside",
+    "col": 2,
+    "row": 1,
+    "lane": "gov",
+    "products": [
+     "unity-catalog"
+    ],
+    "summary": "Inventories, grant plan, audit events, GDPR log."
+   },
+   {
+    "id": "lakebase",
+    "label": "Lakebase \u00b7 mdt_ops",
+    "kind": "store",
+    "zone": "inside",
+    "col": 3,
+    "row": 1,
+    "lane": "lakebase",
+    "products": [
+     "lakebase"
+    ],
+    "summary": "Serving copies, live alerts and governed writes."
+   },
+   {
+    "id": "app",
+    "label": "This app",
+    "vendor": "Databricks Apps",
+    "kind": "consumer",
+    "zone": "inside",
+    "col": 4,
+    "row": 1,
+    "products": [
+     "databricks-apps"
+    ],
+    "summary": "Reads Lakebase \u2192 warehouse \u2192 snapshot; writes only its own tables."
+   }
+  ],
+  "edges": [
+   {
+    "from": "sor_sap",
+    "to": "bronze",
+    "label": "referenced, never written",
+    "kind": "external"
+   },
+   {
+    "from": "sor_salesforce",
+    "to": "bronze",
+    "label": "referenced, never written",
+    "kind": "external"
+   },
+   {
+    "from": "sor_mes",
+    "to": "bronze",
+    "label": "referenced, never written",
+    "kind": "external"
+   },
+   {
+    "from": "sor_iot",
+    "to": "bronze",
+    "label": "referenced, never written",
+    "kind": "external"
+   },
+   {
+    "from": "sor_qms",
+    "to": "bronze",
+    "label": "referenced, never written",
+    "kind": "external"
+   },
+   {
+    "from": "bronze",
+    "to": "silver",
+    "label": "expectations",
+    "kind": "flow"
+   },
+   {
+    "from": "silver",
+    "to": "gold",
+    "label": "materialized views",
+    "kind": "flow"
+   },
+   {
+    "from": "gold",
+    "to": "ml",
+    "label": "features",
+    "kind": "flow"
+   },
+   {
+    "from": "gold",
+    "to": "lakebase",
+    "label": "serving copies",
+    "kind": "publish"
+   },
+   {
+    "from": "silver",
+    "to": "gov",
+    "label": "tags + policies",
+    "kind": "flow"
+   },
+   {
+    "from": "lakebase",
+    "to": "app",
+    "label": "reads + governed writes",
+    "kind": "publish"
+   }
+  ]
+ }
+}

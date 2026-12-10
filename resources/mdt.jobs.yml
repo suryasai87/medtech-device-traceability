@@ -1,0 +1,294 @@
+# Setup, stream-cycle, ML retrain and GDPR erasure jobs (serverless). Every Python task gets --root
+# ${workspace.file_path} plus the job parameters, so a run can be re-pointed without a redeploy and no task relies on
+# __file__. Tasks resolve the app's service principal from --app-name (skipped when the app does not exist yet).
+resources:
+  jobs:
+    setup:
+      queue: {enabled: true}
+      name: ${var.app_name}-setup
+      description: >-
+        MedTech Device Traceability setup (synthetic data): governance bootstrap → generate SAP / Salesforce / MES /
+        IoT / QMS landing files → Lakeflow SDP medallion (full refresh) → failure model train + score ∥ Structured
+        Streaming alerts ∥ governance apply ∥ UC audit snapshot → Lakebase schema → Lakebase serving load → verify
+        (contract · DQ · planted signals · Lakebase parity) → app service-principal grants.
+      max_concurrent_runs: 1
+      timeout_seconds: 7200
+      performance_target: PERFORMANCE_OPTIMIZED
+      tags: {project: medtech-device-traceability}
+      parameters: &job_params
+        - {name: catalog, default: "${var.catalog}"}
+        - {name: schema_prefix, default: "${var.schema_prefix}"}
+        - {name: warehouse_id, default: "${var.warehouse_id}"}
+        - {name: lakebase_endpoint, default: "projects/${var.lakebase_project}/branches/production/endpoints/primary"}
+        - {name: lakebase_database, default: databricks_postgres}
+        - {name: lakebase_schema, default: "${var.lakebase_schema}"}
+        - {name: secret_scope, default: "${var.secret_scope}"}
+        - {name: app_name, default: "${var.app_name}"}
+        - {name: deployer, default: "${workspace.current_user.userName}"}
+        - {name: experiment_path, default: "${resources.experiments.failure_model.name}"}
+      environments: &environments
+        - environment_key: setup
+          spec:
+            environment_version: "4"
+            dependencies:
+              - numpy==2.3.5
+              - pandas==2.3.3
+              - pyarrow==18.1.0
+              - psycopg[binary]==3.3.9
+              - psycopg-pool==3.3.3
+              - databricks-sdk==0.173.0
+              - pyyaml==6.0.3
+        - environment_key: ml
+          spec:
+            environment_version: "4"
+            dependencies:
+              - numpy==2.3.5
+              - pandas==2.3.3
+              - pyarrow==18.1.0
+              - scikit-learn==1.7.2
+              - mlflow-skinny[databricks]==3.18.0
+              - databricks-sdk==0.173.0
+      tasks:
+        - task_key: governance_bootstrap
+          environment_key: setup
+          spark_python_task:
+            python_file: ../src/jobs/governance_bootstrap.py
+            parameters: &args
+              - --root
+              - ${workspace.file_path}
+              - --catalog
+              - "{{job.parameters.catalog}}"
+              - --schema-prefix
+              - "{{job.parameters.schema_prefix}}"
+              - --warehouse-id
+              - "{{job.parameters.warehouse_id}}"
+              - --lakebase-endpoint
+              - "{{job.parameters.lakebase_endpoint}}"
+              - --lakebase-database
+              - "{{job.parameters.lakebase_database}}"
+              - --lakebase-schema
+              - "{{job.parameters.lakebase_schema}}"
+              - --secret-scope
+              - "{{job.parameters.secret_scope}}"
+              - --app-name
+              - "{{job.parameters.app_name}}"
+              - --deployer
+              - "{{job.parameters.deployer}}"
+              - --experiment-path
+              - "{{job.parameters.experiment_path}}"
+        - task_key: generate_sources
+          depends_on: [{task_key: governance_bootstrap}]
+          environment_key: setup
+          spark_python_task: {python_file: ../src/jobs/generate_sources.py, parameters: *args}
+        - task_key: pipeline
+          depends_on: [{task_key: generate_sources}]
+          pipeline_task: {pipeline_id: "${resources.pipelines.medallion.id}", full_refresh: true}
+        - task_key: train_failure_model
+          depends_on: [{task_key: pipeline}]
+          environment_key: ml
+          spark_python_task: {python_file: ../src/jobs/train_failure_model.py, parameters: *args}
+        - task_key: score_failure_risk
+          depends_on: [{task_key: train_failure_model}]
+          environment_key: ml
+          spark_python_task: {python_file: ../src/jobs/score_failure_risk.py, parameters: *args}
+        - task_key: lakebase_schema
+          depends_on: [{task_key: governance_bootstrap}]
+          environment_key: setup
+          spark_python_task: {python_file: ../src/jobs/lakebase_schema.py, parameters: *args}
+        - task_key: telemetry_alerts_stream
+          depends_on: [{task_key: pipeline}, {task_key: lakebase_schema}]
+          environment_key: setup
+          spark_python_task: {python_file: ../src/jobs/telemetry_alerts_stream.py, parameters: *args}
+        - task_key: governance_apply
+          depends_on: [{task_key: pipeline}]
+          environment_key: setup
+          spark_python_task: {python_file: ../src/jobs/governance_apply.py, parameters: *args}
+        - task_key: audit_snapshot
+          depends_on: [{task_key: governance_apply}]
+          environment_key: setup
+          spark_python_task: {python_file: ../src/jobs/audit_snapshot.py, parameters: *args}
+        - task_key: load_lakebase
+          depends_on: [{task_key: score_failure_risk}, {task_key: telemetry_alerts_stream}, {task_key: audit_snapshot}]
+          environment_key: setup
+          spark_python_task: {python_file: ../src/jobs/load_lakebase.py, parameters: *args}
+        - task_key: verify
+          depends_on: [{task_key: load_lakebase}]
+          environment_key: setup
+          spark_python_task: {python_file: ../src/jobs/verify.py, parameters: *args}
+        - task_key: grant_app
+          depends_on: [{task_key: verify}]
+          environment_key: setup
+          spark_python_task: {python_file: ../src/jobs/grant_app.py, parameters: *args}
+
+    stream_cycle:
+      queue: {enabled: true}
+      name: ${var.app_name}-stream-cycle
+      description: >-
+        Near-real-time telemetry cycle: simulate the next 6 h of device telemetry → Lakeflow SDP update (Auto Loader
+        picks up only the new file) → Structured Streaming alert rules (availableNow, foreachBatch MERGE + Lakebase
+        upsert) → refresh the trace / health serving copies in Lakebase.
+      max_concurrent_runs: 1
+      timeout_seconds: 3600
+      performance_target: PERFORMANCE_OPTIMIZED
+      tags: {project: medtech-device-traceability}
+      schedule:
+        quartz_cron_expression: "0 0/30 * * * ?"
+        timezone_id: UTC
+        pause_status: PAUSED
+      parameters: *job_params
+      environments: *environments
+      tasks:
+        - task_key: simulate_tick
+          environment_key: setup
+          spark_python_task: {python_file: ../src/jobs/simulate_tick.py, parameters: *args}
+        - task_key: pipeline
+          depends_on: [{task_key: simulate_tick}]
+          pipeline_task: {pipeline_id: "${resources.pipelines.medallion.id}", full_refresh: false}
+        - task_key: telemetry_alerts_stream
+          depends_on: [{task_key: pipeline}]
+          environment_key: setup
+          spark_python_task: {python_file: ../src/jobs/telemetry_alerts_stream.py, parameters: *args}
+        - task_key: load_lakebase
+          depends_on: [{task_key: telemetry_alerts_stream}]
+          environment_key: setup
+          spark_python_task:
+            python_file: ../src/jobs/load_lakebase.py
+            parameters:
+              - --root
+              - ${workspace.file_path}
+              - --catalog
+              - "{{job.parameters.catalog}}"
+              - --schema-prefix
+              - "{{job.parameters.schema_prefix}}"
+              - --warehouse-id
+              - "{{job.parameters.warehouse_id}}"
+              - --lakebase-endpoint
+              - "{{job.parameters.lakebase_endpoint}}"
+              - --lakebase-database
+              - "{{job.parameters.lakebase_database}}"
+              - --lakebase-schema
+              - "{{job.parameters.lakebase_schema}}"
+              - --secret-scope
+              - "{{job.parameters.secret_scope}}"
+              - --app-name
+              - "{{job.parameters.app_name}}"
+              - --deployer
+              - "{{job.parameters.deployer}}"
+              - --experiment-path
+              - "{{job.parameters.experiment_path}}"
+              - --datasets
+              - device_trace,device_health_daily,health_alerts,stream_progress
+
+    ml_retrain:
+      queue: {enabled: true}
+      name: ${var.app_name}-ml-retrain
+      description: Weekly failure-model retrain (MLflow → Unity Catalog, alias champion) → batch scoring → Lakebase risk copies.
+      max_concurrent_runs: 1
+      timeout_seconds: 3600
+      performance_target: STANDARD
+      tags: {project: medtech-device-traceability}
+      schedule:
+        quartz_cron_expression: "0 0 6 ? * MON"
+        timezone_id: UTC
+        pause_status: PAUSED
+      parameters: *job_params
+      environments: *environments
+      tasks:
+        - task_key: train_failure_model
+          environment_key: ml
+          spark_python_task: {python_file: ../src/jobs/train_failure_model.py, parameters: *args}
+        - task_key: score_failure_risk
+          depends_on: [{task_key: train_failure_model}]
+          environment_key: ml
+          spark_python_task: {python_file: ../src/jobs/score_failure_risk.py, parameters: *args}
+        - task_key: load_lakebase
+          depends_on: [{task_key: score_failure_risk}]
+          environment_key: setup
+          spark_python_task:
+            python_file: ../src/jobs/load_lakebase.py
+            parameters:
+              - --root
+              - ${workspace.file_path}
+              - --catalog
+              - "{{job.parameters.catalog}}"
+              - --schema-prefix
+              - "{{job.parameters.schema_prefix}}"
+              - --warehouse-id
+              - "{{job.parameters.warehouse_id}}"
+              - --lakebase-endpoint
+              - "{{job.parameters.lakebase_endpoint}}"
+              - --lakebase-database
+              - "{{job.parameters.lakebase_database}}"
+              - --lakebase-schema
+              - "{{job.parameters.lakebase_schema}}"
+              - --secret-scope
+              - "{{job.parameters.secret_scope}}"
+              - --app-name
+              - "{{job.parameters.app_name}}"
+              - --deployer
+              - "{{job.parameters.deployer}}"
+              - --experiment-path
+              - "{{job.parameters.experiment_path}}"
+              - --datasets
+              - failure_risk,model_metrics,feature_importance,lead_time
+
+    gdpr_erasure:
+      queue: {enabled: true}
+      name: ${var.app_name}-gdpr-erasure
+      description: >-
+        GDPR Art. 17 erasure for one approved request (mdt_ops.gdpr_request): purge the data subject from bronze, silver
+        and the PII vault (downstream streams skip change commits), log evidence, refresh the pipeline and Lakebase.
+      max_concurrent_runs: 1
+      timeout_seconds: 3600
+      performance_target: PERFORMANCE_OPTIMIZED
+      tags: {project: medtech-device-traceability}
+      parameters:
+        - {name: catalog, default: "${var.catalog}"}
+        - {name: schema_prefix, default: "${var.schema_prefix}"}
+        - {name: warehouse_id, default: "${var.warehouse_id}"}
+        - {name: lakebase_endpoint, default: "projects/${var.lakebase_project}/branches/production/endpoints/primary"}
+        - {name: lakebase_database, default: databricks_postgres}
+        - {name: lakebase_schema, default: "${var.lakebase_schema}"}
+        - {name: secret_scope, default: "${var.secret_scope}"}
+        - {name: app_name, default: "${var.app_name}"}
+        - {name: deployer, default: "${workspace.current_user.userName}"}
+        - {name: experiment_path, default: "${resources.experiments.failure_model.name}"}
+        - {name: request_id, default: ""}
+      environments: *environments
+      tasks:
+        - task_key: apply_gdpr_erasure
+          environment_key: setup
+          spark_python_task:
+            python_file: ../src/jobs/apply_gdpr_erasure.py
+            parameters:
+              - --root
+              - ${workspace.file_path}
+              - --catalog
+              - "{{job.parameters.catalog}}"
+              - --schema-prefix
+              - "{{job.parameters.schema_prefix}}"
+              - --warehouse-id
+              - "{{job.parameters.warehouse_id}}"
+              - --lakebase-endpoint
+              - "{{job.parameters.lakebase_endpoint}}"
+              - --lakebase-database
+              - "{{job.parameters.lakebase_database}}"
+              - --lakebase-schema
+              - "{{job.parameters.lakebase_schema}}"
+              - --secret-scope
+              - "{{job.parameters.secret_scope}}"
+              - --app-name
+              - "{{job.parameters.app_name}}"
+              - --deployer
+              - "{{job.parameters.deployer}}"
+              - --experiment-path
+              - "{{job.parameters.experiment_path}}"
+              - --request-id
+              - "{{job.parameters.request_id}}"
+        - task_key: pipeline
+          depends_on: [{task_key: apply_gdpr_erasure}]
+          pipeline_task: {pipeline_id: "${resources.pipelines.medallion.id}", full_refresh: false}
+        - task_key: load_lakebase
+          depends_on: [{task_key: pipeline}]
+          environment_key: setup
+          spark_python_task: {python_file: ../src/jobs/load_lakebase.py, parameters: *args}

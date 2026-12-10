@@ -1,0 +1,233 @@
+[
+ {
+  "name": "classification",
+  "table": "classification_inventory",
+  "rows": 538,
+  "sha256": "7d256be1f31199e2f5bb35f8abfcb3501dfdbe75605cb3ff2f7cef3b4aed9116",
+  "pulled_at": "2026-12-10T06:58:43Z"
+ },
+ {
+  "name": "complaint_signals",
+  "table": "gold_complaint_signals",
+  "rows": 3060,
+  "sha256": "a2674fa725f239094590b63e45aeda339ae179e7747cacb4a290ae886371a2fb",
+  "pulled_at": "2026-12-10T06:57:37Z"
+ },
+ {
+  "name": "complaints",
+  "table": "gold_complaints",
+  "rows": 755,
+  "sha256": "987851033511042078515a6413cb8d20f413529a46d91cf527a6e0ac93854729",
+  "pulled_at": "2026-12-10T06:57:33Z"
+ },
+ {
+  "name": "device_health_daily",
+  "table": "gold_device_health_daily",
+  "rows": 81554,
+  "sha256": "d690582d48d5d952ec5e5f72737cf01d5b29c4102766c40b92bfb87bb8f7c7a4",
+  "pulled_at": "2026-12-10T06:57:58Z"
+ },
+ {
+  "name": "device_trace",
+  "table": "gold_device_trace",
+  "rows": 53365,
+  "sha256": "7df0dfc8c5e7d8ed930642e7b5b9229385962f531d7f657beb75085223e39520",
+  "pulled_at": "2026-12-10T06:57:15Z"
+ },
+ {
+  "name": "dim_customer",
+  "table": "gold_dim_customer",
+  "rows": 594,
+  "sha256": "b5960f6fedb8c3bcb43c0a6c963b03bcfd42fca1f04f47534093634744249342",
+  "pulled_at": "2026-12-10T06:58:13Z"
+ },
+ {
+  "name": "dq_expectations",
+  "table": "dq_expectation_results",
+  "rows": 40,
+  "sha256": "29ed10fd4a127feb73e11a5290aeceef4e26c541e07f673294db263b1d9d366b",
+  "pulled_at": "2026-12-10T06:58:36Z"
+ },
+ {
+  "name": "dq_quarantine_summary",
+  "table": "gold_dq_quarantine_summary",
+  "rows": 4,
+  "sha256": "5c07b40e5efb4489ad2fe00bdfe97ff2ef3a267323301b541b2395a79dd77878",
+  "pulled_at": "2026-12-10T06:58:15Z"
+ },
+ {
+  "name": "dq_tests",
+  "table": "dq_test_results",
+  "rows": 185,
+  "sha256": "2ceef8c710ec9070167c0c7361c0a690ad99906b6eb85591914e118213748c0b",
+  "pulled_at": "2026-12-10T06:58:38Z"
+ },
+ {
+  "name": "failure_risk",
+  "table": "device_failure_risk",
+  "rows": 5995,
+  "sha256": "add0feedd8bb8efabec0b94ad675a1b7dee63138eaaab7c6c9cfa242e328c67d",
+  "pulled_at": "2026-12-10T06:58:21Z"
+ },
+ {
+  "name": "feature_importance",
+  "table": "ml_feature_importance",
+  "rows": 25,
+  "sha256": "b3db110a9249feaf15e0840787024b60a1345051c03749c567a6458072e00386",
+  "pulled_at": "2026-12-10T06:58:25Z"
+ },
+ {
+  "name": "gdpr_log",
+  "table": "gdpr_erasure_log",
+  "rows": 0,
+  "sha256": "15260fa1fbf9ca609d62a2b65ce123f92138643ce04334389a6207696c8d5d61",
+  "pulled_at": "2026-12-10T06:58:50Z"
+ },
+ {
+  "name": "genealogy_edges",
+  "table": "gold_genealogy_edges",
+  "rows": 5705,
+  "sha256": "cfda4bfb3302fec99ba65d45db76b67a74cc1629adc4ac4912a07137133b597d",
+  "pulled_at": "2026-12-10T06:57:24Z"
+ },
+ {
+  "name": "grant_plan",
+  "table": "grant_plan",
+  "rows": 53,
+  "sha256": "71e0684ca611a709eef110c19892cead7124601d48149ccc36a0d3f1ffc5fb34",
+  "pulled_at": "2026-12-10T06:58:47Z"
+ },
+ {
+  "name": "health_alerts",
+  "table": "device_health_alerts",
+  "rows": 2197,
+  "sha256": "294481204b60107d27695404e0fa6923385a22976247bae6bc5ddfa52c4e2acc",
+  "pulled_at": "2026-12-10T06:58:31Z"
+ },
+ {
+  "name": "lead_time",
+  "table": "ml_lead_time",
+  "rows": 160,
+  "sha256": "c2055bedfcc0bf508aab11997defed4ece8e58f5ff1ed1ae680bd39570cb90c5",
+  "pulled_at": "2026-12-10T06:58:28Z"
+ },
+ {
+  "name": "lot_closure",
+  "table": "gold_lot_closure",
+  "rows": 10701,
+  "sha256": "deb70009c8144b938b05252f825919b0057bdee23e324026ac487547abfba5f8",
+  "pulled_at": "2026-12-10T06:57:20Z"
+ },
+ {
+  "name": "lot_summary",
+  "table": "gold_lot_summary",
+  "rows": 2256,
+  "sha256": "c1c33c0af755d89d9c0b491ae727e371f10ac8040db847fa53312bc0997ec92c",
+  "pulled_at": "2026-12-10T06:57:27Z"
+ },
+ {
+  "name": "market_exposure",
+  "table": "gold_market_exposure",
+  "rows": 98,
+  "sha256": "7af891169824b83c0ab3fcd76dba1b8be3ddb708fcd705a07ce2e7d6156fb58d",
+  "pulled_at": "2026-12-10T06:58:08Z"
+ },
+ {
+  "name": "model_metrics",
+  "table": "ml_model_metrics",
+  "rows": 28,
+  "sha256": "9ed6886773cd1999e6eb6bbb0dbfaf8f715f706fae6e6fa9a1c5a1a6323aced0",
+  "pulled_at": "2026-12-10T06:58:23Z"
+ },
+ {
+  "name": "ncr_pareto",
+  "table": "gold_ncr_pareto",
+  "rows": 340,
+  "sha256": "361503d721825b939dc5d691c8a0b7dbe8956b0ded408cdf527ab9b66c6eb33e",
+  "pulled_at": "2026-12-10T06:57:46Z"
+ },
+ {
+  "name": "policies",
+  "table": "policy_inventory",
+  "rows": 6,
+  "sha256": "748e307dcca4cff84174fc891c00a7a9c971f8ca20d303beb38f825c34e9daf2",
+  "pulled_at": "2026-12-10T06:58:45Z"
+ },
+ {
+  "name": "quality_kpis_monthly",
+  "table": "gold_quality_kpis_monthly",
+  "rows": 144,
+  "sha256": "e3b9a0027a21a1d60821e115df05f79b3d3efd5da78ae8756ca8757008530514",
+  "pulled_at": "2026-12-10T06:57:30Z"
+ },
+ {
+  "name": "recall_affected_devices",
+  "table": "gold_recall_affected_devices",
+  "rows": 3166,
+  "sha256": "dfd15059cf3be5d4dd39168ff5cd7e6cdd0ba347befba961d4c8ce6101e3930e",
+  "pulled_at": "2026-12-10T06:58:04Z"
+ },
+ {
+  "name": "recall_scope",
+  "table": "gold_recall_scope",
+  "rows": 15,
+  "sha256": "561c7f2236a6bedbeb00dd82e7df1c86880325f45cf34b29d1fa5578b83d778f",
+  "pulled_at": "2026-12-10T06:58:00Z"
+ },
+ {
+  "name": "recall_summary",
+  "table": "gold_recall_summary",
+  "rows": 3,
+  "sha256": "77dae0590715b11a2724a738551a5a09e29be61cd3d8be7cf7809e093e16720e",
+  "pulled_at": "2026-12-10T06:58:06Z"
+ },
+ {
+  "name": "ref_truth_manifest",
+  "table": "ref_truth_manifest",
+  "rows": 7,
+  "sha256": "82529d55cf138699e27cc1c4930a043f68dbd02b89a70157602226d23b35c84a",
+  "pulled_at": "2026-12-10T06:58:17Z"
+ },
+ {
+  "name": "spc_points",
+  "table": "gold_spc_points",
+  "rows": 5848,
+  "sha256": "23efbe219cc80222736431b1719a4bfeccf78dc79f315e31f6f2a422dc74daff",
+  "pulled_at": "2026-12-10T06:57:43Z"
+ },
+ {
+  "name": "stream_progress",
+  "table": "stream_progress",
+  "rows": 1,
+  "sha256": "3779f798c00b9e9f96fe025b228364b7a03ab23ddf8e294bd6875e5002b7e3a9",
+  "pulled_at": "2026-12-10T06:58:34Z"
+ },
+ {
+  "name": "supplier_quality",
+  "table": "gold_supplier_quality",
+  "rows": 13,
+  "sha256": "5fc0977a7a3b64dbe5b9f4ad01834fdf856ea8eca4eda4663a9afdb2c3470341",
+  "pulled_at": "2026-12-10T06:58:10Z"
+ },
+ {
+  "name": "table_inventory",
+  "table": "dq_table_inventory",
+  "rows": 84,
+  "sha256": "8148ed4df8375937a84192adb4faaf119800debf825b5f400f3ab461ef33f7f3",
+  "pulled_at": "2026-12-10T06:58:40Z"
+ },
+ {
+  "name": "uc_audit",
+  "table": "audit_events",
+  "rows": 64,
+  "sha256": "4039130ec883382788e5bb2776784389a353fde4f917c1fb144ca6e376b5052c",
+  "pulled_at": "2026-12-10T06:58:49Z"
+ },
+ {
+  "name": "vigilance_timeliness",
+  "table": "gold_vigilance_timeliness",
+  "rows": 94,
+  "sha256": "d234a559279bc53a0390b7eb2f0b5de697b0b53d5f4070a35cc178d03f73acee",
+  "pulled_at": "2026-12-10T06:57:39Z"
+ }
+]

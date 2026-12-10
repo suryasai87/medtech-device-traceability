@@ -1,0 +1,38 @@
+# Unity Catalog containers for the medallion + governance objects. Bundle-managed: `bundle destroy` drops them
+# (and their tables) — the catalog itself is never touched.
+resources:
+  schemas:
+    bronze:
+      catalog_name: ${var.catalog}
+      name: ${var.schema_prefix}bronze
+      comment: "Bronze: raw SAP, Salesforce, MES, IoT telemetry and QMS records as landed by Auto Loader (synthetic data)."
+      properties: {data_layer: bronze, project: medtech-device-traceability}
+    silver:
+      catalog_name: ${var.catalog}
+      name: ${var.schema_prefix}silver
+      comment: "Silver: conformed, validated, deduplicated entities; PII tokenized and masked; SCD2 customers (synthetic data)."
+      properties: {data_layer: silver, project: medtech-device-traceability}
+    gold:
+      catalog_name: ${var.catalog}
+      name: ${var.schema_prefix}gold
+      comment: "Gold: device traceability, lot genealogy, quality KPIs, signals, recall impact, ML risk and DQ results (synthetic data)."
+      properties: {data_layer: gold, project: medtech-device-traceability}
+    gov:
+      catalog_name: ${var.catalog}
+      name: ${var.schema_prefix}gov
+      comment: "Governance: row-filter / column-mask functions, access mapping tables, classification, grants plan, audit and GDPR evidence."
+      properties: {data_layer: governance, project: medtech-device-traceability}
+
+  volumes:
+    landing:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.bronze.name}
+      name: landing
+      volume_type: MANAGED
+      comment: "Source landing zone: one folder per system/entity (sap/, salesforce/, mes/, iot/, qms/, ref/) — what Lakeflow Connect / device cloud exports land."
+    checkpoints:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.bronze.name}
+      name: checkpoints
+      volume_type: MANAGED
+      comment: "Structured Streaming checkpoints and simulator state for the telemetry alerts job."

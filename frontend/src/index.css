@@ -1,0 +1,215 @@
+@import "tailwindcss";
+@custom-variant dark (&:is(.dark *));
+
+/* ── Design tokens (HSL triplets; reference as hsl(var(--token))) ───────────────────────────────────────────────
+   Databricks brand: deep navy base (#07131f / #0B1B2B), lava #FF3621 primary, teal #00C7B7 for data / Lakebase,
+   a cool blue (--azure) for the warehouse tier and informational accents. DARK is the default; `.light` is the
+   alternative. Change --brand-h / --brand-s to re-skin every lava accent at once. */
+:root,
+.dark {
+  --radius: 0.5rem;
+  --brand-h: 6;
+  --brand-s: 100%;
+
+  --background: 209 63% 7.5%;        /* #07131f */
+  --foreground: 213 33% 97%;         /* #f5f7fa */
+  --card: 210 59% 11%;               /* #0B1B2B */
+  --card-foreground: 213 33% 97%;
+  --popover: 210 55% 10%;
+  --popover-foreground: 213 33% 97%;
+  --primary: var(--brand-h) var(--brand-s) 57%;   /* lava #FF3621 */
+  --primary-foreground: 0 0% 100%;
+  --secondary: 210 40% 16%;
+  --secondary-foreground: 213 33% 95%;
+  --muted: 210 40% 14%;
+  --muted-foreground: 212 22% 74%;   /* ≥ 70% L for contrast on navy */
+  --accent: 210 42% 18%;
+  --accent-foreground: 213 33% 97%;
+  --border: 210 35% 21%;
+  --input: 210 32% 27%;
+  --ring: 175 100% 39%;
+  --success: 128 49% 49%;            /* #3fb950 */
+  --warning: 42 100% 49%;            /* #fbb300 */
+  --destructive: 3 92% 64%;          /* #f85149 */
+  --info: 205 100% 60%;
+  --sidebar: 209 66% 6%;
+  --sidebar-foreground: 212 25% 80%;
+  --sidebar-active: 210 45% 15%;
+  --db-lava: 6 100% 57%;
+  --db-orange: 18 100% 60%;
+  --db-teal: 175 100% 39%;           /* #00C7B7 */
+  --azure: 206 100% 52%;             /* warehouse tier / info blue, brightened for navy */
+  --azure-strong: 206 100% 42%;
+  --glass-fill: 210 55% 12% / 0.78;
+  --chart-grid: 210 32% 20%;
+  --synthetic-bg: 40 55% 14%;
+  --synthetic-fg: 42 100% 62%;
+
+  /* architecture canvas */
+  --stage-bg: 209 63% 7%;
+  --stage-grid: 210 40% 16%;
+  --node-fill: 210 56% 12% / 0.94;
+  --node-border: 210 35% 26%;
+  --node-sub: 212 22% 70%;
+  --tab-text: 0 0% 100%;
+
+  /* progressive type scale — base values = the pixel sizes used at a ≤1279px laptop */
+  --ui-scale: 1;
+  --fs-2xs: calc(10.5px * var(--ui-scale));
+  --fs-xs: calc(11.5px * var(--ui-scale));
+  --fs-sm: calc(12.5px * var(--ui-scale));
+  --fs-base: calc(13px * var(--ui-scale));
+  --fs-md: calc(13.5px * var(--ui-scale));
+  --fs-lg: calc(15.5px * var(--ui-scale));
+  --fs-xl: calc(19px * var(--ui-scale));
+  --fs-2xl: calc(23px * var(--ui-scale));
+  --fs-3xl: calc(26px * var(--ui-scale));
+  --fs-kpi: calc(26px * var(--ui-scale));
+  --font-size: calc(14px * var(--ui-scale));
+}
+
+.light {
+  --background: 210 25% 97%;
+  --foreground: 209 50% 12%;
+  --card: 0 0% 100%;
+  --card-foreground: 209 50% 12%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 209 50% 12%;
+  --primary: var(--brand-h) 90% 50%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 210 30% 94%;
+  --secondary-foreground: 209 50% 14%;
+  --muted: 210 25% 94%;
+  --muted-foreground: 210 16% 36%;
+  --accent: 210 40% 92%;
+  --accent-foreground: 209 50% 12%;
+  --border: 210 22% 86%;
+  --input: 210 18% 76%;
+  --ring: 176 100% 29%;
+  --success: 135 60% 30%;
+  --warning: 36 100% 32%;
+  --destructive: 3 75% 45%;
+  --info: 206 100% 38%;
+  --sidebar: 210 25% 96%;
+  --sidebar-foreground: 210 16% 34%;
+  --sidebar-active: 210 45% 91%;
+  --db-lava: 6 90% 50%;
+  --db-orange: 18 90% 46%;
+  --db-teal: 176 100% 29%;
+  --azure: 206 100% 42%;
+  --azure-strong: 206 100% 38%;
+  --glass-fill: 0 0% 100% / 0.9;
+  --chart-grid: 210 20% 90%;
+  --synthetic-bg: 44 100% 92%;
+  --synthetic-fg: 36 100% 28%;
+  --stage-bg: 210 30% 98%;
+  --stage-grid: 210 25% 90%;
+  --node-fill: 0 0% 100% / 0.97;
+  --node-border: 210 22% 80%;
+  --node-sub: 210 16% 38%;
+  --tab-text: 0 0% 100%;
+}
+
+@media (min-width: 1280px) { :root { --ui-scale: 1.04; } }
+@media (min-width: 1600px) { :root { --ui-scale: 1.12; } }
+@media (min-width: 1920px) { :root { --ui-scale: 1.22; } }
+@media (min-width: 2560px) { :root { --ui-scale: 1.5; } }
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-success: hsl(var(--success));
+  --color-warning: hsl(var(--warning));
+  --color-destructive: hsl(var(--destructive));
+  --color-info: hsl(var(--info));
+  --color-sidebar: hsl(var(--sidebar));
+  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+  --color-sidebar-active: hsl(var(--sidebar-active));
+  --color-lava: hsl(var(--db-lava));
+  --color-orange: hsl(var(--db-orange));
+  --color-teal: hsl(var(--db-teal));
+  --color-azure: hsl(var(--azure));
+  --color-synthetic-bg: hsl(var(--synthetic-bg));
+  --color-synthetic-fg: hsl(var(--synthetic-fg));
+
+  --font-sans: "Public Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --text-ui-2xs: var(--fs-2xs);
+  --text-ui-xs: var(--fs-xs);
+  --text-ui-sm: var(--fs-sm);
+  --text-ui-base: var(--fs-base);
+  --text-ui-md: var(--fs-md);
+  --text-ui-lg: var(--fs-lg);
+  --text-ui-xl: var(--fs-xl);
+  --text-ui-2xl: var(--fs-2xl);
+  --text-ui-3xl: var(--fs-3xl);
+  --text-ui-kpi: var(--fs-kpi);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+html, body, #root { height: 100%; }
+/* the app scrolls inside <main> only; the document itself never scrolls (see Shell) */
+#root { overflow: clip; }
+html { font-size: var(--font-size); color-scheme: dark; }
+html.light { color-scheme: light; }
+body {
+  margin: 0;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+/* in the base layer so border-* utilities (tones, transparent rail borders) win */
+@layer base { *, ::before, ::after { border-color: hsl(var(--border)); } }
+
+.glass {
+  background: hsl(var(--glass-fill));
+  border: 1px solid hsl(var(--border));
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.ambient {
+  background:
+    radial-gradient(1100px 480px at 88% -12%, hsl(var(--db-lava) / 0.10), transparent 60%),
+    radial-gradient(900px 420px at -10% 110%, hsl(var(--db-teal) / 0.08), transparent 60%),
+    hsl(var(--background));
+}
+.light .ambient { background: hsl(var(--background)); }
+
+:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+
+/* custom scrollbars on the single scroll container */
+.scroll-y { overflow-y: auto; scrollbar-width: thin; scrollbar-color: hsl(var(--border)) transparent; }
+.scroll-y::-webkit-scrollbar { width: 10px; height: 10px; }
+.scroll-y::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 8px; border: 2px solid transparent; background-clip: content-box; }
+
+/* ── How It Works flow (how-it-works-flow skill): dashed stroke that travels along each lane ───────────────── */
+@keyframes dash-flow { to { stroke-dashoffset: -1000; } }
+.flow-dash { animation: dash-flow 6s linear infinite; }
+.flow-still .flow-dash { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+}

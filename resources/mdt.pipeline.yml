@@ -1,0 +1,32 @@
+# Lakeflow Spark Declarative Pipelines medallion. Bronze = Auto Loader streaming tables over the landing volume;
+# silver/gold datasets are published by fully-qualified names using the mdt.* configuration below.
+# Job-written tables (ML risk, alerts, DQ results) are NOT pipeline datasets.
+resources:
+  pipelines:
+    medallion:
+      name: ${var.app_name}-medallion
+      catalog: ${var.catalog}
+      schema: ${resources.schemas.silver.name}
+      serverless: true
+      continuous: false
+      photon: true
+      channel: CURRENT
+      root_path: ../src
+      libraries:
+        - glob:
+            include: ../src/pipeline/transformations/**
+      configuration:
+        mdt.catalog: ${var.catalog}
+        mdt.bronze: ${resources.schemas.bronze.name}
+        mdt.silver: ${resources.schemas.silver.name}
+        mdt.gold: ${resources.schemas.gold.name}
+        mdt.gov: ${resources.schemas.gov.name}
+        mdt.landing: /Volumes/${var.catalog}/${resources.schemas.bronze.name}/${resources.volumes.landing.name}
+        mdt.secret_scope: ${var.secret_scope}
+        spark.sql.session.timeZone: UTC
+      event_log:
+        catalog: ${var.catalog}
+        schema: ${resources.schemas.gold.name}
+        name: pipeline_event_log
+      tags:
+        project: medtech-device-traceability

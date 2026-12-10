@@ -1,0 +1,3105 @@
+{
+ "version": 1,
+ "as_of": "2026-12-08T00:00:00Z",
+ "seed": 20261209,
+ "datasets": [
+  {
+   "name": "device_trace",
+   "layer": "gold",
+   "schema": "mdt_gold",
+   "table": "gold_device_trace",
+   "kind": "pipeline",
+   "comment": "One row per serialized device: UDI, product, finished lot, plant/line, component lots + suppliers, shipment, point-in-time customer, install/implant, complaints, recalls, telemetry health and lifecycle status. Synthetic data.",
+   "primary_key": [
+    "serial_number"
+   ],
+   "columns": [
+    {
+     "name": "serial_number",
+     "type": "STRING",
+     "comment": "Device serial number (GS1 AI 21)."
+    },
+    {
+     "name": "udi_di",
+     "type": "STRING",
+     "comment": "UDI device identifier = GTIN-14 of the finished material (GS1 AI 01)."
+    },
+    {
+     "name": "udi_pi",
+     "type": "STRING",
+     "comment": "UDI production identifier: (11) mfg date (17) expiry (10) lot (21) serial."
+    },
+    {
+     "name": "udi_valid",
+     "type": "BOOLEAN",
+     "comment": "True when the GTIN-14 check digit and the parsed UDI production identifier are valid."
+    },
+    {
+     "name": "product_code",
+     "type": "STRING",
+     "comment": "Product family code (IP400, VT3, PP20, CM7, TK9, SS60)."
+    },
+    {
+     "name": "product_family",
+     "type": "STRING",
+     "comment": "Product family name."
+    },
+    {
+     "name": "us_class",
+     "type": "STRING",
+     "comment": "US FDA device class (II / III)."
+    },
+    {
+     "name": "eu_class",
+     "type": "STRING",
+     "comment": "EU MDR 2017/745 risk class (IIa / IIb / III)."
+    },
+    {
+     "name": "connected",
+     "type": "BOOLEAN",
+     "comment": "Connected device (sends IoT telemetry when enrolled)."
+    },
+    {
+     "name": "material_id",
+     "type": "STRING",
+     "comment": "SAP finished material (FG-<code>-<variant>)."
+    },
+    {
+     "name": "finished_lot_id",
+     "type": "STRING",
+     "comment": "Finished-goods lot (FL-<code>-yy-nnnn)."
+    },
+    {
+     "name": "plant_id",
+     "type": "STRING",
+     "comment": "Manufacturing plant (PLT-US1, PLT-IE1, PLT-PR1)."
+    },
+    {
+     "name": "line_id",
+     "type": "STRING",
+     "comment": "Manufacturing line."
+    },
+    {
+     "name": "mfg_date",
+     "type": "DATE",
+     "comment": "Manufacturing date (UDI AI 11)."
+    },
+    {
+     "name": "expiry_date",
+     "type": "DATE",
+     "comment": "Expiry / use-by date (UDI AI 17)."
+    },
+    {
+     "name": "final_test_result",
+     "type": "STRING",
+     "comment": "MES final test result (PASS / FAIL)."
+    },
+    {
+     "name": "shipped_firmware",
+     "type": "STRING",
+     "comment": "Firmware at manufacture (null for non-software devices)."
+    },
+    {
+     "name": "current_firmware",
+     "type": "STRING",
+     "comment": "Latest known firmware (telemetry, else Salesforce asset, else shipped)."
+    },
+    {
+     "name": "component_lots",
+     "type": "STRING",
+     "comment": "Comma-separated upstream component / sub-assembly lots (genealogy closure)."
+    },
+    {
+     "name": "supplier_ids",
+     "type": "STRING",
+     "comment": "Comma-separated suppliers of the upstream purchased lots."
+    },
+    {
+     "name": "delivery_id",
+     "type": "STRING",
+     "comment": "SAP outbound delivery (VBELN)."
+    },
+    {
+     "name": "ship_date",
+     "type": "DATE",
+     "comment": "Goods-issue date of the delivery."
+    },
+    {
+     "name": "ship_from_dc",
+     "type": "STRING",
+     "comment": "Shipping distribution center (DC-US-MEM, DC-NL-VNL, DC-SG-SIN)."
+    },
+    {
+     "name": "customer_id",
+     "type": "STRING",
+     "comment": "Ship-to customer (SAP KUNNR)."
+    },
+    {
+     "name": "customer_name",
+     "type": "STRING",
+     "comment": "Ship-to customer name as of the ship date (SCD2 point-in-time)."
+    },
+    {
+     "name": "customer_type",
+     "type": "STRING",
+     "comment": "Customer type as of the ship date (HOSP / IDN / DIST / CLIN)."
+    },
+    {
+     "name": "country_code",
+     "type": "STRING",
+     "comment": "ISO country of the device (install / implant / ship-to as of the ship date)."
+    },
+    {
+     "name": "region",
+     "type": "STRING",
+     "comment": "Commercial region (NA, LATAM, EU, UK, CH, APAC)."
+    },
+    {
+     "name": "gdpr_scope",
+     "type": "BOOLEAN",
+     "comment": "Country in GDPR scope (EEA + UK GDPR + Swiss FADP)."
+    },
+    {
+     "name": "install_account_id",
+     "type": "STRING",
+     "comment": "Salesforce account where the device is installed / implanted."
+    },
+    {
+     "name": "install_date",
+     "type": "DATE",
+     "comment": "Salesforce asset install date."
+    },
+    {
+     "name": "implant_date",
+     "type": "DATE",
+     "comment": "Implant date (implants only)."
+    },
+    {
+     "name": "patient_token",
+     "type": "STRING",
+     "comment": "Keyed SHA-256 token of the patient (implants only; never the MRN)."
+    },
+    {
+     "name": "lifecycle_status",
+     "type": "STRING",
+     "comment": "IN_DC | SHIPPED | INSTALLED | IMPLANTED | RETURNED | SCRAPPED."
+    },
+    {
+     "name": "complaint_count",
+     "type": "INT",
+     "comment": "QMS complaints linked to this serial."
+    },
+    {
+     "name": "last_complaint_date",
+     "type": "DATE",
+     "comment": "Latest complaint received date."
+    },
+    {
+     "name": "recall_ids",
+     "type": "STRING",
+     "comment": "Comma-separated recalls / field actions whose scope includes this device."
+    },
+    {
+     "name": "under_recall",
+     "type": "BOOLEAN",
+     "comment": "Device is in the scope of an open (not closed) recall or field action."
+    },
+    {
+     "name": "monitored",
+     "type": "BOOLEAN",
+     "comment": "Enrolled in remote monitoring (telemetry)."
+    },
+    {
+     "name": "last_telemetry_ts",
+     "type": "TIMESTAMP",
+     "comment": "Latest valid telemetry event time."
+    },
+    {
+     "name": "health_status",
+     "type": "STRING",
+     "comment": "OK | WATCH | ALERT | NO_DATA from the latest telemetry day."
+    }
+   ],
+   "filters": [
+    "product_code",
+    "finished_lot_id",
+    "customer_id",
+    "country_code",
+    "lifecycle_status",
+    "udi_di"
+   ],
+   "serve_lakebase": true,
+   "snapshot": true,
+   "domain": "Traceability",
+   "snapshot_limit": 60000
+  },
+  {
+   "name": "lot_closure",
+   "layer": "gold",
+   "schema": "mdt_gold",
+   "table": "gold_lot_closure",
+   "kind": "pipeline",
+   "comment": "Transitive genealogy closure: every (upstream lot, downstream lot) pair up to depth 6, with a self row (depth 0) for every lot. Built in Python by iterative self-join. Synthetic data.",
+   "primary_key": [
+    "upstream_lot_id",
+    "downstream_lot_id"
+   ],
+   "columns": [
+    {
+     "name": "upstream_lot_id",
+     "type": "STRING",
+     "comment": "Upstream (component / raw) lot."
+    },
+    {
+     "name": "upstream_material_id",
+     "type": "STRING",
+     "comment": "Material of the upstream lot."
+    },
+    {
+     "name": "upstream_material_type",
+     "type": "STRING",
+     "comment": "SAP material type of the upstream lot (ROH / HALB / FERT)."
+    },
+    {
+     "name": "upstream_supplier_id",
+     "type": "STRING",
+     "comment": "Supplier of the upstream lot (purchased lots only)."
+    },
+    {
+     "name": "downstream_lot_id",
+     "type": "STRING",
+     "comment": "Downstream (assembly / finished) lot."
+    },
+    {
+     "name": "downstream_material_id",
+     "type": "STRING",
+     "comment": "Material of the downstream lot."
+    },
+    {
+     "name": "downstream_material_type",
+     "type": "STRING",
+     "comment": "SAP material type of the downstream lot (ROH / HALB / FERT)."
+    },
+    {
+     "name": "downstream_product_code",
+     "type": "STRING",
+     "comment": "Product family of the downstream lot (finished lots only)."
+    },
+    {
+     "name": "depth",
+     "type": "INT",
+     "comment": "Genealogy levels between the two lots (0 = self row)."
+    },
+    {
+     "name": "path",
+     "type": "STRING",
+     "comment": "Lot path upstream > ... > downstream (e.g. CL-24117>BP-26-0031>FL-IP400-26-0141)."
+    }
+   ],
+   "filters": [
+    "upstream_lot_id",
+    "downstream_lot_id",
+    "downstream_material_type"
+   ],
+   "serve_lakebase": true,
+   "snapshot": true,
+   "domain": "Traceability"
+  },
+  {
+   "name": "genealogy_edges",
+   "layer": "gold",
+   "schema": "mdt_gold",
+   "table": "gold_genealogy_edges",
+   "kind": "pipeline",
+   "comment": "Direct genealogy edges (MES consumption): component lot consumed into assembly lot. Synthetic data.",
+   "primary_key": [
+    "assembly_lot_id",
+    "component_lot_id"
+   ],
+   "columns": [
+    {
+     "name": "assembly_lot_id",
+     "type": "STRING",
+     "comment": "Assembly (sub-assembly or finished) lot."
+    },
+    {
+     "name": "assembly_material_id",
+     "type": "STRING",
+     "comment": "Material of the assembly lot."
+    },
+    {
+     "name": "assembly_material_type",
+     "type": "STRING",
+     "comment": "SAP material type of the assembly lot (HALB / FERT)."
+    },
+    {
+     "name": "component_lot_id",
+     "type": "STRING",
+     "comment": "Consumed component lot."
+    },
+    {
+     "name": "component_material_id",
+     "type": "STRING",
+     "comment": "Material of the component lot."
+    },
+    {
+     "name": "component_material_type",
+     "type": "STRING",
+     "comment": "SAP material type of the component lot (ROH / HALB)."
+    },
+    {
+     "name": "component_supplier_id",
+     "type": "STRING",
+     "comment": "Supplier of the component lot (purchased lots only)."
+    },
+    {
+     "name": "qty_consumed",
+     "type": "DOUBLE",
+     "comment": "Quantity consumed (component unit of measure)."
+    },
+    {
+     "name": "consumed_date",
+     "type": "DATE",
+     "comment": "First consumption date."
+    },
+    {
+     "name": "plant_id",
+     "type": "STRING",
+     "comment": "Plant where the consumption was booked."
+    }
+   ],
+   "filters": [
+    "assembly_lot_id",
+    "component_lot_id"
+   ],
+   "serve_lakebase": true,
+   "snapshot": true,
+   "domain": "Traceability"
+  },
+  {
+   "name": "lot_summary",
+   "layer": "gold",
+   "schema": "mdt_gold",
+   "table": "gold_lot_summary",
+   "kind": "pipeline",
+   "comment": "One row per lot (purchased ROH, sub-assembly HALB, finished FERT): material, supplier, plant, status, units, NCRs, complaints, SPC, CoA, CAPAs, recalls and downstream reach. Synthetic data.",
+   "primary_key": [
+    "lot_id"
+   ],
+   "columns": [
+    {
+     "name": "lot_id",
+     "type": "STRING",
+     "comment": "Lot / SAP batch (CHARG)."
+    },
+    {
+     "name": "material_id",
+     "type": "STRING",
+     "comment": "SAP material."
+    },
+    {
+     "name": "material_desc",
+     "type": "STRING",
+     "comment": "Material description."
+    },
+    {
+     "name": "material_type",
+     "type": "STRING",
+     "comment": "SAP material type (ROH / HALB / FERT)."
+    },
+    {
+     "name": "product_code",
+     "type": "STRING",
+     "comment": "Product family (finished lots; null for shared components)."
+    },
+    {
+     "name": "supplier_id",
+     "type": "STRING",
+     "comment": "Supplier (purchased lots)."
+    },
+    {
+     "name": "supplier_name",
+     "type": "STRING",
+     "comment": "Supplier name (purchased lots)."
+    },
+    {
+     "name": "plant_id",
+     "type": "STRING",
+     "comment": "Receiving / manufacturing plant."
+    },
+    {
+     "name": "line_id",
+     "type": "STRING",
+     "comment": "Manufacturing line (built lots)."
+    },
+    {
+     "name": "mfg_date",
+     "type": "DATE",
+     "comment": "Manufacturing date (supplier manufacturing date for purchased lots)."
+    },
+    {
+     "name": "expiry_date",
+     "type": "DATE",
+     "comment": "Expiry date."
+    },
+    {
+     "name": "batch_status",
+     "type": "STRING",
+     "comment": "SAP batch status (UNRESTRICTED / QUALITY_HOLD / BLOCKED)."
+    },
+    {
+     "name": "qty_produced",
+     "type": "DOUBLE",
+     "comment": "Good quantity produced (built lots; MES order) or consumed (purchased lots; MES genealogy)."
+    },
+    {
+     "name": "units_serialized",
+     "type": "INT",
+     "comment": "Serialized units (finished lots)."
+    },
+    {
+     "name": "units_shipped",
+     "type": "INT",
+     "comment": "Units shipped to customers (finished lots)."
+    },
+    {
+     "name": "units_in_field",
+     "type": "INT",
+     "comment": "Units shipped and not returned (finished lots)."
+    },
+    {
+     "name": "ncr_count",
+     "type": "INT",
+     "comment": "Nonconformance reports raised against the lot."
+    },
+    {
+     "name": "complaint_count",
+     "type": "INT",
+     "comment": "Complaints linked to the lot (finished lots: own units + lot-linked complaints)."
+    },
+    {
+     "name": "complaints_per_1k",
+     "type": "DOUBLE",
+     "comment": "Complaints per 1,000 units in the field (finished lots)."
+    },
+    {
+     "name": "spc_violation_count",
+     "type": "INT",
+     "comment": "SPC points with a Western Electric violation on the lot's line during its production."
+    },
+    {
+     "name": "coa_status",
+     "type": "STRING",
+     "comment": "Worst supplier CoA result (PASS / FAIL / CONCESSION; NA = no CoA)."
+    },
+    {
+     "name": "capa_ids",
+     "type": "STRING",
+     "comment": "Comma-separated CAPAs linked through NCRs / complaints."
+    },
+    {
+     "name": "recall_ids",
+     "type": "STRING",
+     "comment": "Comma-separated recalls whose scope (QMS or genealogy) contains the lot."
+    },
+    {
+     "name": "downstream_finished_lots",
+     "type": "INT",
+     "comment": "Finished lots reachable downstream (genealogy closure)."
+    },
+    {
+     "name": "downstream_units",
+     "type": "INT",
+     "comment": "Serialized units in those finished lots."
+    }
+   ],
+   "filters": [
+    "material_type",
+    "product_code",
+    "supplier_id",
+    "plant_id",
+    "batch_status"
+   ],
+   "serve_lakebase": true,
+   "snapshot": true,
+   "domain": "Traceability"
+  },
+  {
+   "name": "quality_kpis_monthly",
+   "layer": "gold",
+   "schema": "mdt_gold",
+   "table": "gold_quality_kpis_monthly",
+   "kind": "pipeline",
+   "comment": "Monthly quality KPIs per product family and plant: yield, NCRs, shipments, installed base, complaint rates, vigilance timeliness, CAPA and open field actions. Synthetic data.",
+   "primary_key": [
+    "month",
+    "product_code",
+    "plant_id"
+   ],
+   "columns": [
+    {
+     "name": "month",
+     "type": "DATE",
+     "comment": "Calendar month (first day)."
+    },
+    {
+     "name": "product_code",
+     "type": "STRING",
+     "comment": "Product family code."
+    },
+    {
+     "name": "product_family",
+     "type": "STRING",
+     "comment": "Product family name."
+    },
+    {
+     "name": "plant_id",
+     "type": "STRING",
+     "comment": "Manufacturing plant."
+    },
+    {
+     "name": "units_built",
+     "type": "INT",
+     "comment": "Units serialized in the month."
+    },
+    {
+     "name": "units_failed_final_test",
+     "type": "INT",
+     "comment": "Units failing final test in the month."
+    },
+    {
+     "name": "first_pass_yield",
+     "type": "DOUBLE",
+     "comment": "1 - failed / built (null when nothing was built)."
+    },
+    {
+     "name": "ncr_count",
+     "type": "INT",
+     "comment": "NCRs opened in the month on the plant's lots of the family."
+    },
+    {
+     "name": "units_shipped",
+     "type": "INT",
+     "comment": "Units shipped in the month."
+    },
+    {
+     "name": "installed_base",
+     "type": "INT",
+     "comment": "Units in the field at month end (shipped and not returned)."
+    },
+    {
+     "name": "complaints",
+     "type": "INT",
+     "comment": "Complaints received in the month."
+    },
+    {
+     "name": "complaints_per_1k_installed",
+     "type": "DOUBLE",
+     "comment": "Complaints per 1,000 installed units."
+    },
+    {
+     "name": "reportable_complaints",
+     "type": "INT",
+     "comment": "Complaints reportable to a regulator (MDR / MIR)."
+    },
+    {
+     "name": "serious_injury_complaints",
+     "type": "INT",
+     "comment": "Complaints with serious injury or death."
+    },
+    {
+     "name": "reports_on_time_pct",
+     "type": "DOUBLE",
+     "comment": "Share (%) of the month's reportable complaints submitted by the due date."
+    },
+    {
+     "name": "capa_opened",
+     "type": "INT",
+     "comment": "CAPAs opened in the month for the family."
+    },
+    {
+     "name": "capa_closed",
+     "type": "INT",
+     "comment": "CAPAs closed in the month for the family."
+    },
+    {
+     "name": "avg_capa_cycle_days",
+     "type": "DOUBLE",
+     "comment": "Average open-to-close days of the CAPAs closed in the month."
+    },
+    {
+     "name": "open_field_actions",
+     "type": "INT",
+     "comment": "Recalls / field actions open at month end for the family."
+    }
+   ],
+   "filters": [
+    "product_code",
+    "plant_id",
+    "month"
+   ],
+   "serve_lakebase": true,
+   "snapshot": true,
+   "domain": "Manufacturing Quality"
+  },
+  {
+   "name": "complaints",
+   "layer": "gold",
+   "schema": "mdt_gold",
+   "table": "gold_complaints",
+   "kind": "pipeline",
+   "comment": "QMS complaints resolved to device, lot, plant, firmware and recall; vigilance timeliness. Region row filter mdt_gov.fn_region_filter(region). Synthetic data.",
+   "primary_key": [
+    "complaint_id"
+   ],
+   "columns": [
+    {
+     "name": "complaint_id",
+     "type": "STRING",
+     "comment": "QMS complaint (CMP-yyyy-nnnnn)."
+    },
+    {
+     "name": "sf_case_id",
+     "type": "STRING",
+     "comment": "Originating Salesforce case."
+    },
+    {
+     "name": "received_date",
+     "type": "DATE",
+     "comment": "Date the manufacturer became aware (complaint received)."
+    },
+    {
+     "name": "event_date",
+     "type": "DATE",
+     "comment": "Date of the event."
+    },
+    {
+     "name": "product_code",
+     "type": "STRING",
+     "comment": "Product family code."
+    },
+    {
+     "name": "product_family",
+     "type": "STRING",
+     "comment": "Product family name."
+    },
+    {
+     "name": "serial_number",
+     "type": "STRING",
+     "comment": "Device serial (null when only the lot is known)."
+    },
+    {
+     "name": "lot_id",
+     "type": "STRING",
+     "comment": "Finished lot (from the serial's genealogy, else as reported)."
+    },
+    {
+     "name": "linked_by",
+     "type": "STRING",
+     "comment": "SERIAL | LOT | UNLINKED."
+    },
+    {
+     "name": "country_code",
+     "type": "STRING",
+     "comment": "ISO country of the event."
+    },
+    {
+     "name": "region",
+     "type": "STRING",
+     "comment": "Commercial region (row-filter key)."
+    },
+    {
+     "name": "failure_mode_code",
+     "type": "STRING",
+     "comment": "Failure mode (governed taxonomy, e.g. BATT-SHUTDOWN, LEAK-SEAL, FW-FALSE-ALARM)."
+    },
+    {
+     "name": "failure_mode_desc",
+     "type": "STRING",
+     "comment": "Failure mode description."
+    },
+    {
+     "name": "patient_involvement",
+     "type": "STRING",
+     "comment": "NONE | NO_INJURY | INJURY | SERIOUS_INJURY | DEATH."
+    },
+    {
+     "name": "reportable",
+     "type": "BOOLEAN",
+     "comment": "Reportable to a regulator (21 CFR 803 MDR / EU MDR vigilance MIR)."
+    },
+    {
+     "name": "report_type",
+     "type": "STRING",
+     "comment": "MDR | MIR | NONE."
+    },
+    {
+     "name": "report_due_date",
+     "type": "DATE",
+     "comment": "Regulatory report due date."
+    },
+    {
+     "name": "report_submitted_date",
+     "type": "DATE",
+     "comment": "Regulatory report submission date."
+    },
+    {
+     "name": "report_on_time",
+     "type": "BOOLEAN",
+     "comment": "Submitted on or before the due date (null when not reportable or not yet due)."
+    },
+    {
+     "name": "days_to_report",
+     "type": "INT",
+     "comment": "Days from received to submitted."
+    },
+    {
+     "name": "investigation_status",
+     "type": "STRING",
+     "comment": "Investigation status."
+    },
+    {
+     "name": "capa_id",
+     "type": "STRING",
+     "comment": "Linked CAPA."
+    },
+    {
+     "name": "recall_id",
+     "type": "STRING",
+     "comment": "Recall / field action linked through the CAPA."
+    },
+    {
+     "name": "firmware_version",
+     "type": "STRING",
+     "comment": "Device firmware at the event date (telemetry), else the asset / shipped firmware."
+    },
+    {
+     "name": "plant_id",
+     "type": "STRING",
+     "comment": "Manufacturing plant of the lot."
+    },
+    {
+     "name": "description_redacted",
+     "type": "STRING",
+     "comment": "Complaint narrative with emails, phone numbers, MRNs and names redacted."
+    }
+   ],
+   "filters": [
+    "product_code",
+    "failure_mode_code",
+    "lot_id",
+    "serial_number",
+    "country_code",
+    "region",
+    "capa_id"
+   ],
+   "serve_lakebase": true,
+   "snapshot": true,
+   "domain": "Post-market"
+  },
+  {
+   "name": "complaint_signals",
+   "layer": "gold",
+   "schema": "mdt_gold",
+   "table": "gold_complaint_signals",
+   "kind": "pipeline",
+   "comment": "Weekly complaint signal detection per product family x failure mode: observed vs expected (trailing baseline rate x installed base), Poisson z-score, windowed CUSUM, lot / firmware concentration and classification. Signals are statistical signals, not confirmed root causes. Synthetic data.",
+   "primary_key": [
+    "product_code",
+    "failure_mode_code",
+    "week_start"
+   ],
+   "columns": [
+    {
+     "name": "week_start",
+     "type": "DATE",
+     "comment": "Week start (Monday) of complaint receipt."
+    },
+    {
+     "name": "product_code",
+     "type": "STRING",
+     "comment": "Product family code."
+    },
+    {
+     "name": "failure_mode_code",
+     "type": "STRING",
+     "comment": "Failure mode."
+    },
+    {
+     "name": "observed",
+     "type": "INT",
+     "comment": "Complaints received in the week."
+    },
+    {
+     "name": "expected",
+     "type": "DOUBLE",
+     "comment": "Expected complaints = trailing baseline rate per installed unit-week x installed base."
+    },
+    {
+     "name": "z_score",
+     "type": "DOUBLE",
+     "comment": "Poisson z-score (observed - expected) / sqrt(expected)."
+    },
+    {
+     "name": "cusum",
+     "type": "DOUBLE",
+     "comment": "Windowed upper CUSUM of the z-scores (8 weeks, k = 0.5)."
+    },
+    {
+     "name": "signal",
+     "type": "BOOLEAN",
+     "comment": "Signal raised this week (z / CUSUM thresholds in calibration)."
+    },
+    {
+     "name": "first_signal_week",
+     "type": "DATE",
+     "comment": "First week the series raised a signal."
+    },
+    {
+     "name": "lot_concentration",
+     "type": "DOUBLE",
+     "comment": "Trailing 8 weeks: complaints of the top 3 lots / (complaints + 15); the pseudo-count shrinks small samples toward 0."
+    },
+    {
+     "name": "top_lots",
+     "type": "STRING",
+     "comment": "Comma-separated top 3 lots of the trailing 8 weeks."
+    },
+    {
+     "name": "firmware_concentration",
+     "type": "DOUBLE",
+     "comment": "Share of the trailing 8 weeks' complaints on the top firmware."
+    },
+    {
+     "name": "top_firmware",
+     "type": "STRING",
+     "comment": "Most frequent firmware in the trailing 8 weeks."
+    },
+    {
+     "name": "classification",
+     "type": "STRING",
+     "comment": "LOT_RELATED | FIRMWARE_RELATED | DIFFUSE | NONE."
+    }
+   ],
+   "filters": [
+    "product_code",
+    "failure_mode_code",
+    "signal",
+    "classification"
+   ],
+   "serve_lakebase": true,
+   "snapshot": true,
+   "domain": "Post-market"
+  },
+  {
+   "name": "vigilance_timeliness",
+   "layer": "gold",
+   "schema": "mdt_gold",
+   "table": "gold_vigilance_timeliness",
+   "kind": "pipeline",
+   "comment": "Vigilance reporting timeliness per month x product x report type (MDR / MIR) x region: reportable complaints, on time, late (submitted late or overdue unsubmitted), not yet due, serious events, days to report. SQL dataset of the medallion pipeline. Synthetic data.",
+   "primary_key": [
+    "month",
+    "product_code",
+    "report_type",
+    "region"
+   ],
+   "columns": [
+    {
+     "name": "month",
+     "type": "DATE",
+     "comment": "Month the complaint was received (first day)."
+    },
+    {
+     "name": "product_code",
+     "type": "STRING",
+     "comment": "Product family code."
+    },
+    {
+     "name": "report_type",
+     "type": "STRING",
+     "comment": "MDR (21 CFR 803, US) or MIR (EU MDR Art. 87 vigilance)."
+    },
+    {
+     "name": "region",
+     "type": "STRING",
+     "comment": "Market region of the event."
+    },
+    {
+     "name": "reportable_complaints",
+     "type": "INT",
+     "comment": "Reportable complaints received in the month."
+    },
+    {
+     "name": "on_time_reports",
+     "type": "INT",
+     "comment": "Reports submitted on or before the due date."
+    },
+    {
+     "name": "late_reports",
+     "type": "INT",
+     "comment": "Reports submitted after the due date, or overdue and not yet submitted."
+    },
+    {
+     "name": "not_yet_due",
+     "type": "INT",
+     "comment": "Unsubmitted reports whose due date is still ahead."
+    },
+    {
+     "name": "serious_events",
+     "type": "INT",
+     "comment": "Complaints with serious injury or death."
+    },
+    {
+     "name": "avg_days_to_report",
+     "type": "DOUBLE",
+     "comment": "Average days from receipt to submission (submitted reports)."
+    },
+    {
+     "name": "max_days_to_report",
+     "type": "INT",
+     "comment": "Longest days from receipt to submission."
+    },
+    {
+     "name": "on_time_pct",
+     "type": "DOUBLE",
+     "comment": "On-time share of the reports already decided (on time or late), in percent."
+    }
+   ],
+   "filters": [
+    "product_code",
+    "report_type",
+    "region"
+   ],
+   "serve_lakebase": true,
+   "snapshot": true,
+   "domain": "Post-market"
+  },
+  {
+   "name": "spc_points",
+   "layer": "gold",
+   "schema": "mdt_gold",
+   "table": "gold_spc_points",
+   "kind": "pipeline",
+   "comment": "Daily X-bar SPC points per process series (plant, line, step, parameter) with control limits from the first 90 days of the series and Western Electric rules 1-3. Synthetic data.",
+   "primary_key": [
+    "plant_id",
+    "line_id",
+    "step",
+    "parameter",
+    "sample_date"
+   ],
+   "columns": [
+    {
+     "name": "plant_id",
+     "type": "STRING",
+     "comment": "Plant."
+    },
+    {
+     "name": "line_id",
+     "type": "STRING",
+     "comment": "Line."
+    },
+    {
+     "name": "product_code",
+     "type": "STRING",
+     "comment": "Product family produced on the series."
+    },
+    {
+     "name": "step",
+     "type": "STRING",
+     "comment": "Process step (e.g. SEAL)."
+    },
+    {
+     "name": "parameter",
+     "type": "STRING",
+     "comment": "Measured parameter (e.g. seal_temp_c)."
+    },
+    {
+     "name": "uom",
+     "type": "STRING",
+     "comment": "Unit of measure."
+    },
+    {
+     "name": "sample_date",
+     "type": "DATE",
+     "comment": "Sample day."
+    },
+    {
+     "name": "n",
+     "type": "INT",
+     "comment": "Samples in the day's subgroup."
+    },
+    {
+     "name": "mean_value",
+     "type": "DOUBLE",
+     "comment": "Subgroup mean."
+    },
+    {
+     "name": "center_line",
+     "type": "DOUBLE",
+     "comment": "Center line (mean of the first 90 days)."
+    },
+    {
+     "name": "sigma",
+     "type": "DOUBLE",
+     "comment": "Standard deviation of the daily means in the first 90 days."
+    },
+    {
+     "name": "ucl",
+     "type": "DOUBLE",
+     "comment": "Upper control limit (center + 3 sigma)."
+    },
+    {
+     "name": "lcl",
+     "type": "DOUBLE",
+     "comment": "Lower control limit (center - 3 sigma)."
+    },
+    {
+     "name": "lsl",
+     "type": "DOUBLE",
+     "comment": "Lower specification limit."
+    },
+    {
+     "name": "usl",
+     "type": "DOUBLE",
+     "comment": "Upper specification limit."
+    },
+    {
+     "name": "rule_1",
+     "type": "BOOLEAN",
+     "comment": "Western Electric rule 1: point beyond 3 sigma."
+    },
+    {
+     "name": "rule_2",
+     "type": "BOOLEAN",
+     "comment": "Western Electric rule 2: 9 consecutive points on the same side of the center line."
+    },
+    {
+     "name": "rule_3",
+     "type": "BOOLEAN",
+     "comment": "Western Electric rule 3: 6 consecutive points steadily increasing or decreasing."
+    },
+    {
+     "name": "rule_any",
+     "type": "BOOLEAN",
+     "comment": "Any of rules 1-3."
+    },
+    {
+     "name": "first_violation_date",
+     "type": "DATE",
+     "comment": "First sample date with a violation in the series."
+    }
+   ],
+   "filters": [
+    "plant_id",
+    "line_id",
+    "step",
+    "parameter",
+    "product_code",
+    "rule_any"
+   ],
+   "serve_lakebase": true,
+   "snapshot": true,
+   "domain": "Manufacturing Quality"
+  },
+  {
+   "name": "ncr_pareto",
+   "layer": "gold",
+   "schema": "mdt_gold",
+   "table": "gold_ncr_pareto",
+   "kind": "pipeline",
+   "comment": "NCR Pareto: nonconformances per month, plant, product family and defect code. Synthetic data.",
+   "primary_key": [
+    "month",
+    "plant_id",
+    "product_code",
+    "defect_code"
+   ],
+   "columns": [
+    {
+     "name": "month",
+     "type": "DATE",
+     "comment": "Month opened (first day)."
+    },
+    {
+     "name": "plant_id",
+     "type": "STRING",
+     "comment": "Plant."
+    },
+    {
+     "name": "product_code",
+     "type": "STRING",
+     "comment": "Product family; 'SUBASSEMBLY' for shared sub-assemblies, 'COMPONENT' for incoming-inspection NCRs on purchased lots."
+    },
+    {
+     "name": "defect_code",
+     "type": "STRING",
+     "comment": "Defect code."
+    },
+    {
+     "name": "ncr_count",
+     "type": "INT",
+     "comment": "NCRs opened."
+    },
+    {
+     "name": "qty_affected",
+     "type": "DOUBLE",
+     "comment": "Quantity affected."
+    }
+   ],
+   "filters": [
+    "plant_id",
+    "product_code",
+    "defect_code"
+   ],
+   "serve_lakebase": true,
+   "snapshot": true,
+   "domain": "Manufacturing Quality"
+  },
+  {
+   "name": "device_health_daily",
+   "layer": "gold",
+   "schema": "mdt_gold",
+   "table": "gold_device_health_daily",
+   "kind": "pipeline",
+   "comment": "Daily health per monitored device from valid telemetry: battery, temperature, motor, pressure, lead impedance, runtime on battery, alarms by family and a health status. Synthetic data.",
+   "primary_key": [
+    "serial_number",
+    "day"
+   ],
+   "columns": [
+    {
+     "name": "serial_number",
+     "type": "STRING",
+     "comment": "Device serial."
+    },
+    {
+     "name": "day",
+     "type": "DATE",
+     "comment": "UTC day."
+    },
+    {
+     "name": "product_code",
+     "type": "STRING",
+     "comment": "Product family code."
+    },
+    {
+     "name": "firmware_version",
+     "type": "STRING",
+     "comment": "Firmware reported that day (latest reading)."
+    },
+    {
+     "name": "readings",
+     "type": "INT",
+     "comment": "Valid telemetry readings."
+    },
+    {
+     "name": "battery_v_min",
+     "type": "DOUBLE",
+     "comment": "Minimum under-load battery voltage (V)."
+    },
+    {
+     "name": "battery_v_avg",
+     "type": "DOUBLE",
+     "comment": "Average battery voltage (V)."
+    },
+    {
+     "name": "battery_soc_min",
+     "type": "DOUBLE",
+     "comment": "Minimum state of charge (%)."
+    },
+    {
+     "name": "temp_c_max",
+     "type": "DOUBLE",
+     "comment": "Maximum device temperature (C)."
+    },
+    {
+     "name": "motor_current_ma_avg",
+     "type": "DOUBLE",
+     "comment": "Average motor / blower current (mA)."
+    },
+    {
+     "name": "pressure_kpa_max",
+     "type": "DOUBLE",
+     "comment": "Maximum line / airway / occlusion pressure (kPa)."
+    },
+    {
+     "name": "lead_impedance_kohm_avg",
+     "type": "DOUBLE",
+     "comment": "Average ECG lead impedance (kOhm)."
+    },
+    {
+     "name": "runtime_on_battery_min_avg",
+     "type": "DOUBLE",
+     "comment": "Average estimated runtime on battery (min)."
+    },
+    {
+     "name": "alarm_count",
+     "type": "INT",
+     "comment": "Alarms raised."
+    },
+    {
+     "name": "bat_alarm_count",
+     "type": "INT",
+     "comment": "Battery-family alarms (e.g. E-BAT-201)."
+    },
+    {
+     "name": "lead_off_alarm_count",
+     "type": "INT",
+     "comment": "Lead-off alarms (E-LEAD-OFF)."
+    },
+    {
+     "name": "occlusion_alarm_count",
+     "type": "INT",
+     "comment": "Occlusion alarms."
+    },
+    {
+     "name": "health_status",
+     "type": "STRING",
+     "comment": "OK | WATCH | ALERT (rules in calibration)."
+    }
+   ],
+   "filters": [
+    "serial_number",
+    "product_code",
+    "day",
+    "health_status"
+   ],
+   "serve_lakebase": true,
+   "snapshot": true,
+   "domain": "Telemetry & ML",
+   "serve_filter": "day >= date_sub(DATE'2026-12-08', 30)",
+   "snapshot_filter": "day >= date_sub(DATE'2026-12-08', 14)",
+   "snapshot_limit": 150000
+  },
+  {
+   "name": "device_features_weekly",
+   "layer": "gold",
+   "schema": "mdt_gold",
+   "table": "gold_device_features_weekly",
+   "kind": "pipeline",
+   "comment": "Weekly ML feature rows per monitored device (week ends on Sunday): trailing 7 / 28-day telemetry aggregates and slopes, alarm counts, age, lot / supplier quality known on or before week_end, and the label failed_next_30d. No feature uses data after week_end. Synthetic data.",
+   "primary_key": [
+    "serial_number",
+    "week_end"
+   ],
+   "columns": [
+    {
+     "name": "serial_number",
+     "type": "STRING",
+     "comment": "Device serial."
+    },
+    {
+     "name": "week_end",
+     "type": "DATE",
+     "comment": "Feature cut-off date (Sunday, inclusive)."
+    },
+    {
+     "name": "product_code",
+     "type": "STRING",
+     "comment": "Product family code."
+    },
+    {
+     "name": "finished_lot_id",
+     "type": "STRING",
+     "comment": "Finished lot."
+    },
+    {
+     "name": "country_code",
+     "type": "STRING",
+     "comment": "Country."
+    },
+    {
+     "name": "firmware_version",
+     "type": "STRING",
+     "comment": "Firmware at week end."
+    },
+    {
+     "name": "failed_next_30d",
+     "type": "INT",
+     "comment": "Label: 1 when the device fails within (week_end, week_end + 30 days]."
+    },
+    {
+     "name": "failure_date",
+     "type": "DATE",
+     "comment": "Failure (event) date of the device's first failure complaint, if any."
+    },
+    {
+     "name": "battery_v_min_7d",
+     "type": "DOUBLE",
+     "comment": "Minimum under-load battery voltage, trailing 7 days (V)."
+    },
+    {
+     "name": "battery_v_avg_7d",
+     "type": "DOUBLE",
+     "comment": "Average battery voltage, trailing 7 days (V)."
+    },
+    {
+     "name": "battery_v_avg_28d",
+     "type": "DOUBLE",
+     "comment": "Average battery voltage, trailing 28 days (V)."
+    },
+    {
+     "name": "battery_v_slope_28d",
+     "type": "DOUBLE",
+     "comment": "Least-squares slope of daily battery_v_avg over the trailing 28 days (V/day)."
+    },
+    {
+     "name": "battery_soc_min_7d",
+     "type": "DOUBLE",
+     "comment": "Minimum state of charge, trailing 7 days (%)."
+    },
+    {
+     "name": "runtime_on_battery_avg_7d",
+     "type": "DOUBLE",
+     "comment": "Average runtime on battery, trailing 7 days (min)."
+    },
+    {
+     "name": "runtime_on_battery_slope_28d",
+     "type": "DOUBLE",
+     "comment": "Slope of daily runtime on battery over the trailing 28 days (min/day)."
+    },
+    {
+     "name": "temp_c_max_7d",
+     "type": "DOUBLE",
+     "comment": "Maximum temperature, trailing 7 days (C)."
+    },
+    {
+     "name": "motor_current_ma_avg_7d",
+     "type": "DOUBLE",
+     "comment": "Average motor current, trailing 7 days (mA)."
+    },
+    {
+     "name": "pressure_kpa_max_7d",
+     "type": "DOUBLE",
+     "comment": "Maximum pressure, trailing 7 days (kPa)."
+    },
+    {
+     "name": "lead_impedance_kohm_avg_7d",
+     "type": "DOUBLE",
+     "comment": "Average lead impedance, trailing 7 days (kOhm)."
+    },
+    {
+     "name": "cell_imbalance_mv_max_7d",
+     "type": "DOUBLE",
+     "comment": "Maximum cell imbalance, trailing 7 days (mV; firmware 4.3.0+ only)."
+    },
+    {
+     "name": "readings_7d",
+     "type": "INT",
+     "comment": "Valid readings, trailing 7 days."
+    },
+    {
+     "name": "alarm_count_7d",
+     "type": "INT",
+     "comment": "Alarms, trailing 7 days."
+    },
+    {
+     "name": "alarm_count_28d",
+     "type": "INT",
+     "comment": "Alarms, trailing 28 days."
+    },
+    {
+     "name": "bat_alarm_count_7d",
+     "type": "INT",
+     "comment": "Battery alarms, trailing 7 days."
+    },
+    {
+     "name": "bat_alarm_count_28d",
+     "type": "INT",
+     "comment": "Battery alarms, trailing 28 days."
+    },
+    {
+     "name": "lead_off_alarm_count_7d",
+     "type": "INT",
+     "comment": "Lead-off alarms, trailing 7 days."
+    },
+    {
+     "name": "occlusion_alarm_count_7d",
+     "type": "INT",
+     "comment": "Occlusion alarms, trailing 7 days."
+    },
+    {
+     "name": "device_age_days",
+     "type": "INT",
+     "comment": "Days since manufacture at week end."
+    },
+    {
+     "name": "days_in_service",
+     "type": "INT",
+     "comment": "Days since install at week end."
+    },
+    {
+     "name": "lot_ncr_count",
+     "type": "INT",
+     "comment": "NCRs on the device's finished lot opened on or before week end."
+    },
+    {
+     "name": "lot_complaints_prior",
+     "type": "INT",
+     "comment": "Complaints on the device's finished lot received on or before week end."
+    },
+    {
+     "name": "upstream_coa_flag",
+     "type": "INT",
+     "comment": "1 when any upstream purchased lot has a FAIL / CONCESSION CoA (known at manufacture)."
+    },
+    {
+     "name": "upstream_supplier_ncr_count",
+     "type": "INT",
+     "comment": "Incoming-inspection NCRs on the device's upstream purchased lots opened on or before week end."
+    }
+   ],
+   "filters": [
+    "serial_number",
+    "product_code",
+    "week_end"
+   ],
+   "serve_lakebase": false,
+   "snapshot": false,
+   "domain": "Telemetry & ML"
+  },
+  {
+   "name": "recall_scope",
+   "layer": "gold",
+   "schema": "mdt_gold",
+   "table": "gold_recall_scope",
+   "kind": "pipeline",
+   "comment": "Lot-level recall scope: QMS-declared scope lots vs the genealogy blast radius of the trigger component lots; scope_gap MATCH / MISSED_BY_QMS / OVER_SCOPED. Firmware-scoped field actions have no lot scope. Synthetic data.",
+   "primary_key": [
+    "recall_id",
+    "lot_id"
+   ],
+   "columns": [
+    {
+     "name": "recall_id",
+     "type": "STRING",
+     "comment": "Recall / field action."
+    },
+    {
+     "name": "recall_title",
+     "type": "STRING",
+     "comment": "Recall title."
+    },
+    {
+     "name": "classification",
+     "type": "STRING",
+     "comment": "CLASS_I | CLASS_II | CLASS_III."
+    },
+    {
+     "name": "action_type",
+     "type": "STRING",
+     "comment": "CORRECTION | REMOVAL | FSN_SOFTWARE."
+    },
+    {
+     "name": "status",
+     "type": "STRING",
+     "comment": "Recall status."
+    },
+    {
+     "name": "initiated_date",
+     "type": "DATE",
+     "comment": "Initiation date."
+    },
+    {
+     "name": "lot_id",
+     "type": "STRING",
+     "comment": "Finished lot."
+    },
+    {
+     "name": "product_code",
+     "type": "STRING",
+     "comment": "Product family of the lot."
+    },
+    {
+     "name": "in_qms_scope",
+     "type": "BOOLEAN",
+     "comment": "Lot listed in the QMS recall scope."
+    },
+    {
+     "name": "in_genealogy_scope",
+     "type": "BOOLEAN",
+     "comment": "Lot downstream of a trigger component lot (genealogy closure)."
+    },
+    {
+     "name": "scope_gap",
+     "type": "STRING",
+     "comment": "MATCH | MISSED_BY_QMS | OVER_SCOPED."
+    },
+    {
+     "name": "trigger_lots",
+     "type": "STRING",
+     "comment": "Comma-separated trigger component lots."
+    },
+    {
+     "name": "units",
+     "type": "INT",
+     "comment": "Serialized units in the lot."
+    },
+    {
+     "name": "units_in_field",
+     "type": "INT",
+     "comment": "Units shipped and not returned."
+    }
+   ],
+   "filters": [
+    "recall_id",
+    "lot_id",
+    "scope_gap"
+   ],
+   "serve_lakebase": true,
+   "snapshot": true,
+   "domain": "Recall"
+  },
+  {
+   "name": "recall_affected_devices",
+   "layer": "gold",
+   "schema": "mdt_gold",
+   "table": "gold_recall_affected_devices",
+   "kind": "pipeline",
+   "comment": "Devices affected by each recall / field action (genealogy or QMS lot scope, or firmware scope) with where they are now. Patients appear only as tokens. Synthetic data.",
+   "primary_key": [
+    "recall_id",
+    "serial_number"
+   ],
+   "columns": [
+    {
+     "name": "recall_id",
+     "type": "STRING",
+     "comment": "Recall / field action."
+    },
+    {
+     "name": "serial_number",
+     "type": "STRING",
+     "comment": "Device serial."
+    },
+    {
+     "name": "product_code",
+     "type": "STRING",
+     "comment": "Product family code."
+    },
+    {
+     "name": "finished_lot_id",
+     "type": "STRING",
+     "comment": "Finished lot."
+    },
+    {
+     "name": "lifecycle_status",
+     "type": "STRING",
+     "comment": "Device lifecycle status."
+    },
+    {
+     "name": "customer_id",
+     "type": "STRING",
+     "comment": "Ship-to customer."
+    },
+    {
+     "name": "customer_name",
+     "type": "STRING",
+     "comment": "Ship-to customer name (as of ship date)."
+    },
+    {
+     "name": "country_code",
+     "type": "STRING",
+     "comment": "Country."
+    },
+    {
+     "name": "region",
+     "type": "STRING",
+     "comment": "Region."
+    },
+    {
+     "name": "install_account_id",
+     "type": "STRING",
+     "comment": "Install / implant account."
+    },
+    {
+     "name": "patient_token",
+     "type": "STRING",
+     "comment": "Patient token (implants only)."
+    },
+    {
+     "name": "complaint_count",
+     "type": "INT",
+     "comment": "Complaints on the device."
+    },
+    {
+     "name": "in_qms_scope",
+     "type": "BOOLEAN",
+     "comment": "Covered by the QMS-declared scope (lots or firmware)."
+    },
+    {
+     "name": "scope_basis",
+     "type": "STRING",
+     "comment": "GENEALOGY | QMS | FIRMWARE."
+    }
+   ],
+   "filters": [
+    "recall_id",
+    "serial_number",
+    "product_code",
+    "finished_lot_id",
+    "country_code",
+    "customer_id",
+    "lifecycle_status",
+    "in_qms_scope"
+   ],
+   "serve_lakebase": true,
+   "snapshot": true,
+   "domain": "Recall",
+   "snapshot_limit": 60000
+  },
+  {
+   "name": "recall_summary",
+   "layer": "gold",
+   "schema": "mdt_gold",
+   "table": "gold_recall_summary",
+   "kind": "pipeline",
+   "comment": "One row per recall / field action: scope lots (QMS vs genealogy), missed lots, affected units by lifecycle, customers, countries, patients and complaints. Synthetic data.",
+   "primary_key": [
+    "recall_id"
+   ],
+   "columns": [
+    {
+     "name": "recall_id",
+     "type": "STRING",
+     "comment": "Recall / field action."
+    },
+    {
+     "name": "title",
+     "type": "STRING",
+     "comment": "Title."
+    },
+    {
+     "name": "classification",
+     "type": "STRING",
+     "comment": "CLASS_I | CLASS_II | CLASS_III."
+    },
+    {
+     "name": "action_type",
+     "type": "STRING",
+     "comment": "CORRECTION | REMOVAL | FSN_SOFTWARE."
+    },
+    {
+     "name": "status",
+     "type": "STRING",
+     "comment": "Status."
+    },
+    {
+     "name": "initiated_date",
+     "type": "DATE",
+     "comment": "Initiation date."
+    },
+    {
+     "name": "product_codes",
+     "type": "STRING",
+     "comment": "Comma-separated product families."
+    },
+    {
+     "name": "trigger_lots",
+     "type": "STRING",
+     "comment": "Comma-separated trigger component lots."
+    },
+    {
+     "name": "qms_scope_lots",
+     "type": "INT",
+     "comment": "Lots in the QMS-declared scope."
+    },
+    {
+     "name": "genealogy_scope_lots",
+     "type": "INT",
+     "comment": "Finished lots in the genealogy blast radius."
+    },
+    {
+     "name": "missed_lots",
+     "type": "INT",
+     "comment": "Genealogy lots missing from the QMS scope."
+    },
+    {
+     "name": "affected_units",
+     "type": "INT",
+     "comment": "Affected devices (union of scopes)."
+    },
+    {
+     "name": "units_in_dc",
+     "type": "INT",
+     "comment": "Affected devices still in a distribution center."
+    },
+    {
+     "name": "units_shipped",
+     "type": "INT",
+     "comment": "Affected devices shipped (not installed / implanted)."
+    },
+    {
+     "name": "units_installed",
+     "type": "INT",
+     "comment": "Affected devices installed."
+    },
+    {
+     "name": "units_implanted",
+     "type": "INT",
+     "comment": "Affected devices implanted."
+    },
+    {
+     "name": "customers",
+     "type": "INT",
+     "comment": "Distinct ship-to customers."
+    },
+    {
+     "name": "countries",
+     "type": "INT",
+     "comment": "Distinct countries."
+    },
+    {
+     "name": "country_list",
+     "type": "STRING",
+     "comment": "Comma-separated ISO countries."
+    },
+    {
+     "name": "patients",
+     "type": "INT",
+     "comment": "Distinct patient tokens."
+    },
+    {
+     "name": "complaints",
+     "type": "INT",
+     "comment": "Complaints on affected devices."
+    },
+    {
+     "name": "reportable_complaints",
+     "type": "INT",
+     "comment": "Reportable complaints on affected devices."
+    },
+    {
+     "name": "capa_id",
+     "type": "STRING",
+     "comment": "Linked CAPA."
+    }
+   ],
+   "filters": [
+    "recall_id",
+    "status"
+   ],
+   "serve_lakebase": true,
+   "snapshot": true,
+   "domain": "Recall"
+  },
+  {
+   "name": "market_exposure",
+   "layer": "gold",
+   "schema": "mdt_gold",
+   "table": "gold_market_exposure",
+   "kind": "pipeline",
+   "comment": "Units in market, under recall and complaints (last 12 months) per country and product family. Synthetic data.",
+   "primary_key": [
+    "country_code",
+    "product_code"
+   ],
+   "columns": [
+    {
+     "name": "country_code",
+     "type": "STRING",
+     "comment": "ISO country."
+    },
+    {
+     "name": "country_name",
+     "type": "STRING",
+     "comment": "Country name."
+    },
+    {
+     "name": "region",
+     "type": "STRING",
+     "comment": "Region."
+    },
+    {
+     "name": "gdpr_scope",
+     "type": "BOOLEAN",
+     "comment": "GDPR scope (EEA + UK + CH)."
+    },
+    {
+     "name": "product_code",
+     "type": "STRING",
+     "comment": "Product family code."
+    },
+    {
+     "name": "units_in_market",
+     "type": "INT",
+     "comment": "Units shipped and not returned."
+    },
+    {
+     "name": "units_under_recall",
+     "type": "INT",
+     "comment": "Units in an open recall / field action."
+    },
+    {
+     "name": "complaints_12m",
+     "type": "INT",
+     "comment": "Complaints received in the 12 months before as_of."
+    },
+    {
+     "name": "complaints_per_1k",
+     "type": "DOUBLE",
+     "comment": "complaints_12m per 1,000 units in market."
+    }
+   ],
+   "filters": [
+    "country_code",
+    "product_code",
+    "region"
+   ],
+   "serve_lakebase": true,
+   "snapshot": true,
+   "domain": "Post-market"
+  },
+  {
+   "name": "supplier_quality",
+   "layer": "gold",
+   "schema": "mdt_gold",
+   "table": "gold_supplier_quality",
+   "kind": "pipeline",
+   "comment": "Supplier quality scorecard: lots received, CoA FAIL / CONCESSION, incoming NCRs, downstream complaints and units under recall, risk tier. Synthetic data.",
+   "primary_key": [
+    "supplier_id"
+   ],
+   "columns": [
+    {
+     "name": "supplier_id",
+     "type": "STRING",
+     "comment": "Supplier (SAP LIFNR)."
+    },
+    {
+     "name": "supplier_name",
+     "type": "STRING",
+     "comment": "Supplier name (fictional)."
+    },
+    {
+     "name": "country_code",
+     "type": "STRING",
+     "comment": "Supplier country."
+    },
+    {
+     "name": "materials",
+     "type": "INT",
+     "comment": "Distinct materials supplied."
+    },
+    {
+     "name": "lots_received",
+     "type": "INT",
+     "comment": "Purchased lots received."
+    },
+    {
+     "name": "coa_fail",
+     "type": "INT",
+     "comment": "Lots with a FAIL CoA result."
+    },
+    {
+     "name": "coa_concession",
+     "type": "INT",
+     "comment": "Lots accepted under concession (deviation)."
+    },
+    {
+     "name": "ncr_count",
+     "type": "INT",
+     "comment": "NCRs on the supplier's lots."
+    },
+    {
+     "name": "downstream_complaints",
+     "type": "INT",
+     "comment": "Complaints on finished lots built from the supplier's lots."
+    },
+    {
+     "name": "downstream_units_under_recall",
+     "type": "INT",
+     "comment": "Units under an open recall built from the supplier's lots."
+    },
+    {
+     "name": "risk_tier",
+     "type": "STRING",
+     "comment": "HIGH | MEDIUM | LOW."
+    }
+   ],
+   "filters": [
+    "supplier_id",
+    "risk_tier"
+   ],
+   "serve_lakebase": true,
+   "snapshot": true,
+   "domain": "Manufacturing Quality"
+  },
+  {
+   "name": "dim_customer",
+   "layer": "gold",
+   "schema": "mdt_gold",
+   "table": "gold_dim_customer",
+   "kind": "pipeline",
+   "comment": "Current version of every active customer (SAP KNA1 SCD Type 2) with its version count. No street, phone or email (those live in the PII vault). Synthetic data.",
+   "primary_key": [
+    "customer_id"
+   ],
+   "columns": [
+    {
+     "name": "customer_id",
+     "type": "STRING",
+     "comment": "Customer (SAP KUNNR)."
+    },
+    {
+     "name": "customer_name",
+     "type": "STRING",
+     "comment": "Customer name."
+    },
+    {
+     "name": "customer_type",
+     "type": "STRING",
+     "comment": "HOSP | IDN | DIST | CLIN."
+    },
+    {
+     "name": "country_code",
+     "type": "STRING",
+     "comment": "ISO country."
+    },
+    {
+     "name": "region",
+     "type": "STRING",
+     "comment": "Region."
+    },
+    {
+     "name": "city",
+     "type": "STRING",
+     "comment": "City."
+    },
+    {
+     "name": "gdpr_scope",
+     "type": "BOOLEAN",
+     "comment": "GDPR scope (EEA + UK + CH)."
+    },
+    {
+     "name": "valid_from",
+     "type": "TIMESTAMP",
+     "comment": "Start of the current SCD2 version (__START_AT)."
+    },
+    {
+     "name": "versions",
+     "type": "INT",
+     "comment": "SCD2 versions recorded for the customer."
+    }
+   ],
+   "filters": [
+    "customer_id",
+    "country_code",
+    "region",
+    "customer_type"
+   ],
+   "serve_lakebase": true,
+   "snapshot": true,
+   "domain": "Traceability"
+  },
+  {
+   "name": "dq_quarantine_summary",
+   "layer": "gold",
+   "schema": "mdt_gold",
+   "table": "gold_dq_quarantine_summary",
+   "kind": "pipeline",
+   "comment": "Quarantined records per source table and expectation (silver_quarantine). Synthetic data.",
+   "primary_key": [
+    "source_table",
+    "rule_name"
+   ],
+   "columns": [
+    {
+     "name": "source_table",
+     "type": "STRING",
+     "comment": "Bronze source table."
+    },
+    {
+     "name": "source_system",
+     "type": "STRING",
+     "comment": "Source system (SAP, SALESFORCE, MES, IOT, QMS)."
+    },
+    {
+     "name": "rule_name",
+     "type": "STRING",
+     "comment": "Expectation name (<entity>_<rule>)."
+    },
+    {
+     "name": "rejected_records",
+     "type": "BIGINT",
+     "comment": "Records quarantined."
+    },
+    {
+     "name": "first_seen",
+     "type": "TIMESTAMP",
+     "comment": "First quarantined at."
+    },
+    {
+     "name": "last_seen",
+     "type": "TIMESTAMP",
+     "comment": "Last quarantined at."
+    }
+   ],
+   "filters": [
+    "source_table",
+    "source_system"
+   ],
+   "serve_lakebase": true,
+   "snapshot": true,
+   "domain": "Data Quality"
+  },
+  {
+   "name": "ref_truth_manifest",
+   "layer": "gold",
+   "schema": "mdt_gold",
+   "table": "ref_truth_manifest",
+   "kind": "pipeline",
+   "comment": "Truth manifest of the planted signals S1-S7 (from src/synthetic/calibration.py); verify re-finds each from the tables. Synthetic data.",
+   "primary_key": [
+    "signal_id"
+   ],
+   "columns": [
+    {
+     "name": "signal_id",
+     "type": "STRING",
+     "comment": "Planted signal (S1-S7)."
+    },
+    {
+     "name": "title",
+     "type": "STRING",
+     "comment": "Title."
+    },
+    {
+     "name": "expectation",
+     "type": "STRING",
+     "comment": "What the tables must show."
+    },
+    {
+     "name": "entity_ids",
+     "type": "STRING",
+     "comment": "Comma-separated key entities (lots, suppliers, recalls, firmware, customers)."
+    }
+   ],
+   "filters": [],
+   "serve_lakebase": true,
+   "snapshot": true,
+   "domain": "Data Quality"
+  },
+  {
+   "name": "failure_risk",
+   "layer": "gold",
+   "schema": "mdt_gold",
+   "table": "device_failure_risk",
+   "kind": "job",
+   "comment": "Latest failure-risk score per monitored device from the champion model (score_failure_risk). Synthetic data.",
+   "primary_key": [
+    "serial_number"
+   ],
+   "columns": [
+    {
+     "name": "serial_number",
+     "type": "STRING",
+     "comment": "Device serial."
+    },
+    {
+     "name": "product_code",
+     "type": "STRING",
+     "comment": "Product family code."
+    },
+    {
+     "name": "finished_lot_id",
+     "type": "STRING",
+     "comment": "Finished lot."
+    },
+    {
+     "name": "country_code",
+     "type": "STRING",
+     "comment": "Country."
+    },
+    {
+     "name": "risk_score",
+     "type": "DOUBLE",
+     "comment": "Predicted probability of failure in the next 30 days."
+    },
+    {
+     "name": "risk_band",
+     "type": "STRING",
+     "comment": "HIGH | MEDIUM | LOW."
+    },
+    {
+     "name": "top_drivers",
+     "type": "STRING",
+     "comment": "JSON array [{feature, value, direction}] of the top risk drivers."
+    },
+    {
+     "name": "week_end",
+     "type": "DATE",
+     "comment": "Feature week scored."
+    },
+    {
+     "name": "model_name",
+     "type": "STRING",
+     "comment": "UC model name."
+    },
+    {
+     "name": "model_version",
+     "type": "STRING",
+     "comment": "UC model version (champion)."
+    },
+    {
+     "name": "scored_at",
+     "type": "TIMESTAMP",
+     "comment": "Scoring time."
+    },
+    {
+     "name": "has_failed",
+     "type": "BOOLEAN",
+     "comment": "Device already failed (failure complaint)."
+    },
+    {
+     "name": "first_high_risk_week",
+     "type": "DATE",
+     "comment": "First week the device scored HIGH."
+    }
+   ],
+   "filters": [
+    "product_code",
+    "risk_band",
+    "finished_lot_id",
+    "country_code"
+   ],
+   "serve_lakebase": true,
+   "snapshot": true,
+   "domain": "Telemetry & ML"
+  },
+  {
+   "name": "failure_risk_history",
+   "layer": "gold",
+   "schema": "mdt_gold",
+   "table": "device_failure_risk_history",
+   "kind": "job",
+   "comment": "Weekly failure-risk scores per device (score_failure_risk). Synthetic data.",
+   "primary_key": [
+    "serial_number",
+    "week_end"
+   ],
+   "columns": [
+    {
+     "name": "serial_number",
+     "type": "STRING",
+     "comment": "Device serial."
+    },
+    {
+     "name": "week_end",
+     "type": "DATE",
+     "comment": "Feature week."
+    },
+    {
+     "name": "risk_score",
+     "type": "DOUBLE",
+     "comment": "Predicted probability of failure in the next 30 days."
+    },
+    {
+     "name": "risk_band",
+     "type": "STRING",
+     "comment": "HIGH | MEDIUM | LOW."
+    },
+    {
+     "name": "model_version",
+     "type": "STRING",
+     "comment": "UC model version."
+    }
+   ],
+   "filters": [
+    "serial_number",
+    "week_end"
+   ],
+   "serve_lakebase": false,
+   "snapshot": false,
+   "domain": "Telemetry & ML"
+  },
+  {
+   "name": "model_metrics",
+   "layer": "gold",
+   "schema": "mdt_gold",
+   "table": "ml_model_metrics",
+   "kind": "job",
+   "comment": "Failure-model evaluation metrics per model version and split (train_failure_model). Synthetic data.",
+   "primary_key": [
+    "model_version",
+    "split",
+    "metric"
+   ],
+   "columns": [
+    {
+     "name": "model_version",
+     "type": "STRING",
+     "comment": "UC model version."
+    },
+    {
+     "name": "split",
+     "type": "STRING",
+     "comment": "train | test."
+    },
+    {
+     "name": "metric",
+     "type": "STRING",
+     "comment": "Metric name (roc_auc, pr_auc, ...)."
+    },
+    {
+     "name": "value",
+     "type": "DOUBLE",
+     "comment": "Metric value."
+    },
+    {
+     "name": "trained_at",
+     "type": "TIMESTAMP",
+     "comment": "Training time."
+    }
+   ],
+   "filters": [
+    "model_version",
+    "split"
+   ],
+   "serve_lakebase": true,
+   "snapshot": true,
+   "domain": "Telemetry & ML"
+  },
+  {
+   "name": "feature_importance",
+   "layer": "gold",
+   "schema": "mdt_gold",
+   "table": "ml_feature_importance",
+   "kind": "job",
+   "comment": "Permutation feature importance of the failure model (train_failure_model). Synthetic data.",
+   "primary_key": [
+    "model_version",
+    "feature"
+   ],
+   "columns": [
+    {
+     "name": "model_version",
+     "type": "STRING",
+     "comment": "UC model version."
+    },
+    {
+     "name": "feature",
+     "type": "STRING",
+     "comment": "Feature (FEATURE_COLUMNS)."
+    },
+    {
+     "name": "importance",
+     "type": "DOUBLE",
+     "comment": "Permutation importance (mean ROC-AUC decrease)."
+    },
+    {
+     "name": "rank",
+     "type": "INT",
+     "comment": "Rank (1 = most important)."
+    }
+   ],
+   "filters": [
+    "model_version"
+   ],
+   "serve_lakebase": true,
+   "snapshot": true,
+   "domain": "Telemetry & ML"
+  },
+  {
+   "name": "lead_time",
+   "layer": "gold",
+   "schema": "mdt_gold",
+   "table": "ml_lead_time",
+   "kind": "job",
+   "comment": "Lead time between the first HIGH-risk week and the failure for devices that failed (score_failure_risk). Synthetic data.",
+   "primary_key": [
+    "serial_number"
+   ],
+   "columns": [
+    {
+     "name": "serial_number",
+     "type": "STRING",
+     "comment": "Device serial."
+    },
+    {
+     "name": "product_code",
+     "type": "STRING",
+     "comment": "Product family code."
+    },
+    {
+     "name": "finished_lot_id",
+     "type": "STRING",
+     "comment": "Finished lot."
+    },
+    {
+     "name": "first_high_risk_week",
+     "type": "DATE",
+     "comment": "First week scored HIGH."
+    },
+    {
+     "name": "failure_date",
+     "type": "DATE",
+     "comment": "Failure date."
+    },
+    {
+     "name": "lead_days",
+     "type": "INT",
+     "comment": "Days from first HIGH week to failure."
+    },
+    {
+     "name": "s1_affected",
+     "type": "BOOLEAN",
+     "comment": "Device is downstream of the S1 cell lot."
+    }
+   ],
+   "filters": [
+    "product_code",
+    "s1_affected"
+   ],
+   "serve_lakebase": true,
+   "snapshot": true,
+   "domain": "Telemetry & ML"
+  },
+  {
+   "name": "health_alerts",
+   "layer": "gold",
+   "schema": "mdt_gold",
+   "table": "device_health_alerts",
+   "kind": "job",
+   "comment": "Device health alerts from the Structured Streaming rules job (telemetry_alerts_stream). Synthetic data.",
+   "primary_key": [
+    "alert_id"
+   ],
+   "columns": [
+    {
+     "name": "alert_id",
+     "type": "STRING",
+     "comment": "sha2(serial|rule|window_start)."
+    },
+    {
+     "name": "serial_number",
+     "type": "STRING",
+     "comment": "Device serial."
+    },
+    {
+     "name": "product_code",
+     "type": "STRING",
+     "comment": "Product family code."
+    },
+    {
+     "name": "finished_lot_id",
+     "type": "STRING",
+     "comment": "Finished lot."
+    },
+    {
+     "name": "country_code",
+     "type": "STRING",
+     "comment": "Country."
+    },
+    {
+     "name": "rule_code",
+     "type": "STRING",
+     "comment": "BATTERY_SAG | BATTERY_ALARM_BURST | LEAD_OFF_BURST | OVER_TEMP | OCCLUSION_BURST."
+    },
+    {
+     "name": "severity",
+     "type": "STRING",
+     "comment": "HIGH | MEDIUM | LOW."
+    },
+    {
+     "name": "window_start",
+     "type": "TIMESTAMP",
+     "comment": "Rule window start."
+    },
+    {
+     "name": "window_end",
+     "type": "TIMESTAMP",
+     "comment": "Rule window end."
+    },
+    {
+     "name": "metric_value",
+     "type": "DOUBLE",
+     "comment": "Observed metric value."
+    },
+    {
+     "name": "threshold",
+     "type": "DOUBLE",
+     "comment": "Rule threshold."
+    },
+    {
+     "name": "event_count",
+     "type": "INT",
+     "comment": "Events in the window."
+    },
+    {
+     "name": "first_event_ts",
+     "type": "TIMESTAMP",
+     "comment": "First event in the window."
+    },
+    {
+     "name": "last_event_ts",
+     "type": "TIMESTAMP",
+     "comment": "Last event in the window."
+    },
+    {
+     "name": "detected_at",
+     "type": "TIMESTAMP",
+     "comment": "Detection time."
+    },
+    {
+     "name": "batch_id",
+     "type": "BIGINT",
+     "comment": "Streaming micro-batch id."
+    }
+   ],
+   "filters": [
+    "serial_number",
+    "product_code",
+    "rule_code",
+    "severity",
+    "finished_lot_id"
+   ],
+   "serve_lakebase": true,
+   "snapshot": true,
+   "domain": "Telemetry & ML"
+  },
+  {
+   "name": "stream_progress",
+   "layer": "gold",
+   "schema": "mdt_gold",
+   "table": "stream_progress",
+   "kind": "job",
+   "comment": "Structured Streaming micro-batch progress of the telemetry alerts job. Synthetic data.",
+   "primary_key": [
+    "query_name",
+    "batch_id"
+   ],
+   "columns": [
+    {
+     "name": "query_name",
+     "type": "STRING",
+     "comment": "Streaming query name."
+    },
+    {
+     "name": "batch_id",
+     "type": "BIGINT",
+     "comment": "Micro-batch id."
+    },
+    {
+     "name": "input_rows",
+     "type": "BIGINT",
+     "comment": "Input rows."
+    },
+    {
+     "name": "alerts_upserted",
+     "type": "INT",
+     "comment": "Alerts upserted."
+    },
+    {
+     "name": "max_event_ts",
+     "type": "TIMESTAMP",
+     "comment": "Max event time in the batch."
+    },
+    {
+     "name": "processed_at",
+     "type": "TIMESTAMP",
+     "comment": "Processing time."
+    },
+    {
+     "name": "latency_sec",
+     "type": "DOUBLE",
+     "comment": "processed_at - max_event_ts (s)."
+    }
+   ],
+   "filters": [
+    "query_name"
+   ],
+   "serve_lakebase": true,
+   "snapshot": true,
+   "domain": "Telemetry & ML"
+  },
+  {
+   "name": "dq_expectations",
+   "layer": "gold",
+   "schema": "mdt_gold",
+   "table": "dq_expectation_results",
+   "kind": "job",
+   "comment": "Lakeflow expectation results per pipeline update and dataset (from the published pipeline event log; verify). Synthetic data.",
+   "primary_key": [
+    "update_id",
+    "dataset",
+    "expectation"
+   ],
+   "columns": [
+    {
+     "name": "update_id",
+     "type": "STRING",
+     "comment": "Pipeline update."
+    },
+    {
+     "name": "update_ts",
+     "type": "TIMESTAMP",
+     "comment": "Update time (latest flow_progress event)."
+    },
+    {
+     "name": "dataset",
+     "type": "STRING",
+     "comment": "Dataset."
+    },
+    {
+     "name": "expectation",
+     "type": "STRING",
+     "comment": "Expectation name."
+    },
+    {
+     "name": "passed_records",
+     "type": "BIGINT",
+     "comment": "Records passing."
+    },
+    {
+     "name": "failed_records",
+     "type": "BIGINT",
+     "comment": "Records failing."
+    },
+    {
+     "name": "pass_rate",
+     "type": "DOUBLE",
+     "comment": "passed / (passed + failed)."
+    }
+   ],
+   "filters": [
+    "update_id",
+    "dataset"
+   ],
+   "serve_lakebase": true,
+   "snapshot": true,
+   "domain": "Data Quality"
+  },
+  {
+   "name": "dq_tests",
+   "layer": "gold",
+   "schema": "mdt_gold",
+   "table": "dq_test_results",
+   "kind": "job",
+   "comment": "verify results: contract, data-quality, planted-signal truth, governance and Lakebase parity tests. Synthetic data.",
+   "primary_key": [
+    "run_id",
+    "test_id"
+   ],
+   "columns": [
+    {
+     "name": "run_id",
+     "type": "STRING",
+     "comment": "verify run."
+    },
+    {
+     "name": "run_ts",
+     "type": "TIMESTAMP",
+     "comment": "Run time."
+    },
+    {
+     "name": "test_id",
+     "type": "STRING",
+     "comment": "Test."
+    },
+    {
+     "name": "category",
+     "type": "STRING",
+     "comment": "CONTRACT | DQ | TRUTH | GOVERNANCE | LAKEBASE."
+    },
+    {
+     "name": "description",
+     "type": "STRING",
+     "comment": "What is tested."
+    },
+    {
+     "name": "status",
+     "type": "STRING",
+     "comment": "PASS | FAIL | WARN."
+    },
+    {
+     "name": "observed",
+     "type": "STRING",
+     "comment": "Observed value."
+    },
+    {
+     "name": "expected",
+     "type": "STRING",
+     "comment": "Expected value."
+    }
+   ],
+   "filters": [
+    "run_id",
+    "category",
+    "status"
+   ],
+   "serve_lakebase": true,
+   "snapshot": true,
+   "domain": "Data Quality"
+  },
+  {
+   "name": "table_inventory",
+   "layer": "gold",
+   "schema": "mdt_gold",
+   "table": "dq_table_inventory",
+   "kind": "job",
+   "comment": "Inventory of every table in the project schemas with rows and last modification (verify). Synthetic data.",
+   "primary_key": [
+    "full_name"
+   ],
+   "columns": [
+    {
+     "name": "full_name",
+     "type": "STRING",
+     "comment": "catalog.schema.table."
+    },
+    {
+     "name": "layer",
+     "type": "STRING",
+     "comment": "bronze | silver | gold | gov."
+    },
+    {
+     "name": "source_system",
+     "type": "STRING",
+     "comment": "Source system for bronze tables."
+    },
+    {
+     "name": "table_type",
+     "type": "STRING",
+     "comment": "MANAGED / STREAMING_TABLE / MATERIALIZED_VIEW / ..."
+    },
+    {
+     "name": "rows",
+     "type": "BIGINT",
+     "comment": "Row count."
+    },
+    {
+     "name": "last_modified",
+     "type": "TIMESTAMP",
+     "comment": "Last modification."
+    },
+    {
+     "name": "comment",
+     "type": "STRING",
+     "comment": "Table comment."
+    }
+   ],
+   "filters": [
+    "layer"
+   ],
+   "serve_lakebase": true,
+   "snapshot": true,
+   "domain": "Data Quality"
+  },
+  {
+   "name": "classification",
+   "layer": "governance",
+   "schema": "mdt_gov",
+   "table": "classification_inventory",
+   "kind": "job",
+   "comment": "Unity Catalog classification tags per table column (governance_apply). Synthetic data.",
+   "primary_key": [
+    "full_name",
+    "column_name",
+    "tag_key"
+   ],
+   "columns": [
+    {
+     "name": "full_name",
+     "type": "STRING",
+     "comment": "catalog.schema.table."
+    },
+    {
+     "name": "column_name",
+     "type": "STRING",
+     "comment": "Column ('' for table-level tags)."
+    },
+    {
+     "name": "tag_key",
+     "type": "STRING",
+     "comment": "Tag key (e.g. pii, phi, data_layer)."
+    },
+    {
+     "name": "tag_value",
+     "type": "STRING",
+     "comment": "Tag value."
+    }
+   ],
+   "filters": [
+    "full_name",
+    "tag_key"
+   ],
+   "serve_lakebase": true,
+   "snapshot": true,
+   "domain": "Governance"
+  },
+  {
+   "name": "policies",
+   "layer": "governance",
+   "schema": "mdt_gov",
+   "table": "policy_inventory",
+   "kind": "job",
+   "comment": "Row filters and column masks in force (governance_apply). Synthetic data.",
+   "primary_key": [
+    "full_name",
+    "column_name",
+    "policy_type"
+   ],
+   "columns": [
+    {
+     "name": "full_name",
+     "type": "STRING",
+     "comment": "catalog.schema.table."
+    },
+    {
+     "name": "column_name",
+     "type": "STRING",
+     "comment": "Column the policy applies to."
+    },
+    {
+     "name": "policy_type",
+     "type": "STRING",
+     "comment": "ROW_FILTER | COLUMN_MASK."
+    },
+    {
+     "name": "function_name",
+     "type": "STRING",
+     "comment": "Policy function."
+    },
+    {
+     "name": "description",
+     "type": "STRING",
+     "comment": "What the policy does."
+    }
+   ],
+   "filters": [
+    "full_name",
+    "policy_type"
+   ],
+   "serve_lakebase": true,
+   "snapshot": true,
+   "domain": "Governance"
+  },
+  {
+   "name": "grant_plan",
+   "layer": "governance",
+   "schema": "mdt_gov",
+   "table": "grant_plan",
+   "kind": "job",
+   "comment": "Planned and applied Unity Catalog grants for the persona groups (governance_apply). Synthetic data.",
+   "primary_key": [
+    "principal",
+    "securable",
+    "privilege"
+   ],
+   "columns": [
+    {
+     "name": "principal",
+     "type": "STRING",
+     "comment": "Group / principal."
+    },
+    {
+     "name": "securable",
+     "type": "STRING",
+     "comment": "Securable."
+    },
+    {
+     "name": "privilege",
+     "type": "STRING",
+     "comment": "Privilege."
+    },
+    {
+     "name": "status",
+     "type": "STRING",
+     "comment": "APPLIED | SKIPPED_NO_GROUP | FAILED."
+    },
+    {
+     "name": "detail",
+     "type": "STRING",
+     "comment": "Detail."
+    },
+    {
+     "name": "applied_at",
+     "type": "TIMESTAMP",
+     "comment": "Applied at."
+    }
+   ],
+   "filters": [
+    "principal",
+    "status"
+   ],
+   "serve_lakebase": true,
+   "snapshot": true,
+   "domain": "Governance"
+  },
+  {
+   "name": "uc_audit",
+   "layer": "governance",
+   "schema": "mdt_gov",
+   "table": "audit_events",
+   "kind": "job",
+   "comment": "Unity Catalog audit events on the project schemas, last 14 days (system.access.audit; audit_snapshot).",
+   "primary_key": [
+    "event_time",
+    "user_identity",
+    "action_name",
+    "securable"
+   ],
+   "columns": [
+    {
+     "name": "event_time",
+     "type": "TIMESTAMP",
+     "comment": "Event time."
+    },
+    {
+     "name": "user_identity",
+     "type": "STRING",
+     "comment": "Principal."
+    },
+    {
+     "name": "service_name",
+     "type": "STRING",
+     "comment": "Service."
+    },
+    {
+     "name": "action_name",
+     "type": "STRING",
+     "comment": "Action."
+    },
+    {
+     "name": "securable",
+     "type": "STRING",
+     "comment": "Securable."
+    },
+    {
+     "name": "status_code",
+     "type": "INT",
+     "comment": "HTTP status code."
+    },
+    {
+     "name": "source_ip",
+     "type": "STRING",
+     "comment": "Source IP."
+    }
+   ],
+   "filters": [
+    "action_name",
+    "user_identity"
+   ],
+   "serve_lakebase": true,
+   "snapshot": true,
+   "domain": "Governance",
+   "snapshot_limit": 5000
+  },
+  {
+   "name": "gdpr_log",
+   "layer": "governance",
+   "schema": "mdt_gov",
+   "table": "gdpr_erasure_log",
+   "kind": "job",
+   "comment": "GDPR Art. 17 erasure evidence per request and table (apply_gdpr_erasure). Synthetic data.",
+   "primary_key": [
+    "request_id",
+    "table_name"
+   ],
+   "columns": [
+    {
+     "name": "request_id",
+     "type": "STRING",
+     "comment": "Erasure request (mdt_ops.gdpr_request)."
+    },
+    {
+     "name": "subject_id",
+     "type": "STRING",
+     "comment": "Data subject (Salesforce contact id)."
+    },
+    {
+     "name": "table_name",
+     "type": "STRING",
+     "comment": "Table purged."
+    },
+    {
+     "name": "rows_deleted",
+     "type": "BIGINT",
+     "comment": "Rows deleted."
+    },
+    {
+     "name": "delta_version",
+     "type": "BIGINT",
+     "comment": "Delta version of the delete commit."
+    },
+    {
+     "name": "applied_at",
+     "type": "TIMESTAMP",
+     "comment": "Applied at."
+    }
+   ],
+   "filters": [
+    "request_id",
+    "subject_id"
+   ],
+   "serve_lakebase": true,
+   "snapshot": true,
+   "domain": "Governance"
+  }
+ ],
+ "relationships": [
+  {
+   "from": "gold_device_trace.finished_lot_id",
+   "to": "gold_lot_summary.lot_id",
+   "label": "built in lot"
+  },
+  {
+   "from": "gold_device_trace.customer_id",
+   "to": "gold_dim_customer.customer_id",
+   "label": "shipped to"
+  },
+  {
+   "from": "gold_lot_closure.upstream_lot_id",
+   "to": "gold_lot_summary.lot_id",
+   "label": "upstream lot"
+  },
+  {
+   "from": "gold_lot_closure.downstream_lot_id",
+   "to": "gold_lot_summary.lot_id",
+   "label": "downstream lot"
+  },
+  {
+   "from": "gold_genealogy_edges.assembly_lot_id",
+   "to": "gold_lot_summary.lot_id",
+   "label": "assembled into"
+  },
+  {
+   "from": "gold_genealogy_edges.component_lot_id",
+   "to": "gold_lot_summary.lot_id",
+   "label": "consumes"
+  },
+  {
+   "from": "gold_lot_summary.supplier_id",
+   "to": "gold_supplier_quality.supplier_id",
+   "label": "supplied by"
+  },
+  {
+   "from": "gold_complaints.serial_number",
+   "to": "gold_device_trace.serial_number",
+   "label": "about device"
+  },
+  {
+   "from": "gold_complaints.lot_id",
+   "to": "gold_lot_summary.lot_id",
+   "label": "about lot"
+  },
+  {
+   "from": "gold_complaints.recall_id",
+   "to": "gold_recall_summary.recall_id",
+   "label": "addressed by"
+  },
+  {
+   "from": "gold_recall_scope.recall_id",
+   "to": "gold_recall_summary.recall_id",
+   "label": "scope of"
+  },
+  {
+   "from": "gold_recall_scope.lot_id",
+   "to": "gold_lot_summary.lot_id",
+   "label": "scoped lot"
+  },
+  {
+   "from": "gold_recall_affected_devices.recall_id",
+   "to": "gold_recall_summary.recall_id",
+   "label": "affected by"
+  },
+  {
+   "from": "gold_recall_affected_devices.serial_number",
+   "to": "gold_device_trace.serial_number",
+   "label": "affected device"
+  },
+  {
+   "from": "gold_recall_affected_devices.customer_id",
+   "to": "gold_dim_customer.customer_id",
+   "label": "customer to notify"
+  },
+  {
+   "from": "gold_device_health_daily.serial_number",
+   "to": "gold_device_trace.serial_number",
+   "label": "health of"
+  },
+  {
+   "from": "gold_device_features_weekly.serial_number",
+   "to": "gold_device_trace.serial_number",
+   "label": "features of"
+  },
+  {
+   "from": "gold_device_features_weekly.finished_lot_id",
+   "to": "gold_lot_summary.lot_id",
+   "label": "lot features"
+  },
+  {
+   "from": "device_failure_risk.serial_number",
+   "to": "gold_device_trace.serial_number",
+   "label": "risk of"
+  },
+  {
+   "from": "device_failure_risk_history.serial_number",
+   "to": "device_failure_risk.serial_number",
+   "label": "history of"
+  },
+  {
+   "from": "ml_lead_time.serial_number",
+   "to": "gold_device_trace.serial_number",
+   "label": "lead time of"
+  },
+  {
+   "from": "ml_feature_importance.model_version",
+   "to": "ml_model_metrics.model_version",
+   "label": "explains"
+  },
+  {
+   "from": "device_health_alerts.serial_number",
+   "to": "gold_device_trace.serial_number",
+   "label": "alert on"
+  },
+  {
+   "from": "device_health_alerts.finished_lot_id",
+   "to": "gold_lot_summary.lot_id",
+   "label": "alert lot"
+  },
+  {
+   "from": "policy_inventory.full_name",
+   "to": "dq_table_inventory.full_name",
+   "label": "governs"
+  },
+  {
+   "from": "classification_inventory.full_name",
+   "to": "dq_table_inventory.full_name",
+   "label": "classifies"
+  }
+ ],
+ "domains": [
+  {
+   "name": "Traceability",
+   "description": "Serial / UDI to lots, genealogy, plant, shipment, customer, install / implant (SAP, MES, Salesforce)."
+  },
+  {
+   "name": "Manufacturing Quality",
+   "description": "SPC on MES process data, NCRs, yield, supplier CoA quality and CAPA (MES, QMS, SAP)."
+  },
+  {
+   "name": "Post-market",
+   "description": "Complaints, vigilance reporting, complaint signal detection and market exposure (QMS, Salesforce)."
+  },
+  {
+   "name": "Recall",
+   "description": "Recall / field-action scope: QMS-declared vs genealogy blast radius, affected devices, customers, patients."
+  },
+  {
+   "name": "Telemetry & ML",
+   "description": "IoT device health, streaming alerts, ML features, failure-risk scores and lead time."
+  },
+  {
+   "name": "Data Quality",
+   "description": "Expectations, quarantine, verify tests, table inventory and the planted-signal truth manifest."
+  },
+  {
+   "name": "Governance",
+   "description": "Classification tags, row filters / column masks, grants, Unity Catalog audit and GDPR erasure evidence."
+  }
+ ]
+}

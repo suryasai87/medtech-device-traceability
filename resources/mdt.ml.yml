@@ -1,0 +1,6 @@
+resources:
+  experiments:
+    failure_model:
+      name: ${workspace.root_path}/device-failure-model
+      tags:
+        - {key: project, value: medtech-device-traceability}

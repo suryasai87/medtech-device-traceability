@@ -1,0 +1,1 @@
+import{l as e,n as t,o as n,r,t as i}from"./reduced-motion-D8WD567V.js";var a=e(n(),1);function o(){!t.current&&i();let[e]=(0,a.useState)(r.current);return e}export{o as t};
